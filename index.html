@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="da"><head><meta charset="utf-8">
+<title>RiskyKeys (demo)</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Demo of RiskyKeys: see the price and know the risk before you buy a game key. All figures are invented.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2314123a'/%3E%3Ccircle cx='11' cy='16' r='5' fill='none' stroke='%23ffd9cc' stroke-width='4'/%3E%3Cpath d='M16 16h12v5M23 16v4' fill='none' stroke='%23ffd9cc' stroke-width='4'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:"Familjen Grotesk";font-weight:600;font-display:swap;src:url(fonts/familjen-grotesk-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122}
+@font-face{font-family:"Familjen Grotesk";font-weight:600;font-display:swap;src:url(fonts/familjen-grotesk-latin-ext-600-normal.woff2) format("woff2");unicode-range:U+0100-0130,U+0132-0151,U+0154-02BA,U+1E00-1E9F,U+20A0-20AB,U+20AD-20C0}
+@font-face{font-family:"Familjen Grotesk";font-weight:700;font-display:swap;src:url(fonts/familjen-grotesk-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122}
+@font-face{font-family:"Familjen Grotesk";font-weight:700;font-display:swap;src:url(fonts/familjen-grotesk-latin-ext-700-normal.woff2) format("woff2");unicode-range:U+0100-0130,U+0132-0151,U+0154-02BA,U+1E00-1E9F,U+20A0-20AB,U+20AD-20C0}
+@font-face{font-family:"Figtree";font-weight:400;font-display:swap;src:url(fonts/figtree-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122}
+@font-face{font-family:"Figtree";font-weight:400;font-display:swap;src:url(fonts/figtree-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-0130,U+0132-0151,U+0154-02BA,U+1E00-1E9F,U+20A0-20AB,U+20AD-20C0}
+@font-face{font-family:"Figtree";font-weight:500;font-display:swap;src:url(fonts/figtree-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122}
+@font-face{font-family:"Figtree";font-weight:500;font-display:swap;src:url(fonts/figtree-latin-ext-500-normal.woff2) format("woff2");unicode-range:U+0100-0130,U+0132-0151,U+0154-02BA,U+1E00-1E9F,U+20A0-20AB,U+20AD-20C0}
+@font-face{font-family:"Figtree";font-weight:600;font-display:swap;src:url(fonts/figtree-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122}
+@font-face{font-family:"Figtree";font-weight:600;font-display:swap;src:url(fonts/figtree-latin-ext-600-normal.woff2) format("woff2");unicode-range:U+0100-0130,U+0132-0151,U+0154-02BA,U+1E00-1E9F,U+20A0-20AB,U+20AD-20C0}
+@font-face{font-family:"Figtree";font-weight:700;font-display:swap;src:url(fonts/figtree-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122}
+@font-face{font-family:"Figtree";font-weight:700;font-display:swap;src:url(fonts/figtree-latin-ext-700-normal.woff2) format("woff2");unicode-range:U+0100-0130,U+0132-0151,U+0154-02BA,U+1E00-1E9F,U+20A0-20AB,U+20AD-20C0}
+#demo{background:#ffd34d;color:#1a1400;text-align:center;font-weight:600;padding:10px 16px;position:sticky;top:0;z-index:5;max-width:none}
+
+:root,:root[data-theme]{color-scheme:dark}
+:root{--bg:#0b0a1e;--ink:#f4f1ff;--soft:#1a1838;--mute:#b9b4dc;--line:#3a3670;--act:#7be3f7;--on:#06142a;--hot:#ff5f3a;--dark:#06051a;--g:#0f4f45;--y:#7d5a00;--r:#701a3c;--gs:#5fe0ab;--ys:#ffd34d;--rs:#ff86a0;
+--stars:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Ccircle cx='335' cy='158' r='0.9' fill='%23fff' opacity='.35'/%3E%3Ccircle cx='552' cy='100' r='0.9' fill='%23fff' opacity='.9'/%3E%3Ccircle cx='223' cy='42' r='0.7' fill='%23ffe3c9' opacity='.6'/%3E%3Ccircle cx='75' cy='250' r='0.7' fill='%23ffe3c9' opacity='.35'/%3E%3Ccircle cx='583' cy='130' r='0.7' fill='%23fff' opacity='.9'/%3E%3Ccircle cx='410' cy='54' r='0.7' fill='%23fff' opacity='.9'/%3E%3Ccircle cx='140' cy='300' r='0.9' fill='%23fff' opacity='.9'/%3E%3Ccircle cx='124' cy='588' r='0.9' fill='%23fff' opacity='.35'/%3E%3Ccircle cx='588' cy='196' r='0.9' fill='%23fff' opacity='.9'/%3E%3Ccircle cx='68' cy='581' r='0.7' fill='%23fff' opacity='.6'/%3E%3Ccircle cx='548' cy='441' r='0.9' fill='%23ffe3c9' opacity='.9'/%3E%3Ccircle cx='468' cy='374' r='0.9' fill='%23fff' opacity='.35'/%3E%3Ccircle cx='253' cy='87' r='1.2' fill='%23cfe9ff' opacity='.9'/%3E%3Ccircle cx='510' cy='355' r='1.2' fill='%23ffe3c9' opacity='.6'/%3E%3Ccircle cx='78' cy='124' r='1.2' fill='%23ffe3c9' opacity='.35'/%3E%3Ccircle cx='354' cy='159' r='0.9' fill='%23ffe3c9' opacity='.35'/%3E%3Ccircle cx='83' cy='575' r='1.2' fill='%23cfe9ff' opacity='.6'/%3E%3Ccircle cx='362' cy='512' r='1.2' fill='%23ffe3c9' opacity='.35'/%3E%3Ccircle cx='99' cy='280' r='0.9' fill='%23fff' opacity='.35'/%3E%3Ccircle cx='321' cy='595' r='1.2' fill='%23ffe3c9' opacity='.6'/%3E%3Ccircle cx='399' cy='359' r='0.7' fill='%23ffe3c9' opacity='.6'/%3E%3Ccircle cx='176' cy='123' r='0.9' fill='%23fff' opacity='.35'/%3E%3Ccircle cx='298' cy='136' r='1.2' fill='%23fff' opacity='.6'/%3E%3Ccircle cx='404' cy='512' r='0.7' fill='%23fff' opacity='.6'/%3E%3Ccircle cx='415' cy='566' r='0.9' fill='%23fff' opacity='.6'/%3E%3Ccircle cx='567' cy='289' r='1.2' fill='%23ffe3c9' opacity='.6'/%3E%3Ccircle cx='393' cy='240' r='0.7' fill='%23fff' opacity='.35'/%3E%3Ccircle cx='158' cy='241' r='1.2' fill='%23fff' opacity='.35'/%3E%3Ccircle cx='500' cy='190' r='0.9' fill='%23cfe9ff' opacity='.35'/%3E%3Ccircle cx='153' cy='433' r='1.2' fill='%23cfe9ff' opacity='.9'/%3E%3Ccircle cx='583' cy='330' r='0.7' fill='%23fff' opacity='.6'/%3E%3Ccircle cx='576' cy='405' r='0.9' fill='%23ffe3c9' opacity='.6'/%3E%3Ccircle cx='110' cy='497' r='1.2' fill='%23ffe3c9' opacity='.35'/%3E%3Ccircle cx='199' cy='72' r='0.7' fill='%23ffe3c9' opacity='.35'/%3E%3Ccircle cx='116' cy='352' r='1.2' fill='%23fff' opacity='.35'/%3E%3Ccircle cx='4' cy='584' r='0.7' fill='%23fff' opacity='.6'/%3E%3Ccircle cx='30' cy='76' r='0.7' fill='%23ffe3c9' opacity='.35'/%3E%3Ccircle cx='262' cy='359' r='1.2' fill='%23cfe9ff' opacity='.6'/%3E%3Ccircle cx='129' cy='122' r='0.9' fill='%23ffe3c9' opacity='.6'/%3E%3Ccircle cx='499' cy='323' r='0.7' fill='%23fff' opacity='.35'/%3E%3Ccircle cx='354' cy='275' r='0.9' fill='%23fff' opacity='.9'/%3E%3Ccircle cx='27' cy='214' r='1.2' fill='%23cfe9ff' opacity='.35'/%3E%3Ccircle cx='560' cy='31' r='1.2' fill='%23cfe9ff' opacity='.9'/%3E%3Ccircle cx='97' cy='271' r='1.2' fill='%23cfe9ff' opacity='.35'/%3E%3Ccircle cx='368' cy='232' r='1.2' fill='%23cfe9ff' opacity='.9'/%3E%3Ccircle cx='232' cy='203' r='0.7' fill='%23ffe3c9' opacity='.9'/%3E%3Ccircle cx='236' cy='208' r='1.2' fill='%23ffe3c9' opacity='.6'/%3E%3Ccircle cx='33' cy='32' r='0.9' fill='%23ffe3c9' opacity='.6'/%3E%3Ccircle cx='202' cy='356' r='0.9' fill='%23cfe9ff' opacity='.6'/%3E%3Ccircle cx='86' cy='229' r='0.7' fill='%23fff' opacity='.6'/%3E%3Ccircle cx='205' cy='349' r='0.7' fill='%23ffe3c9' opacity='.9'/%3E%3Ccircle cx='5' cy='494' r='1.2' fill='%23cfe9ff' opacity='.9'/%3E%3Ccircle cx='90' cy='126' r='0.9' fill='%23fff' opacity='.6'/%3E%3Ccircle cx='186' cy='448' r='1.2' fill='%23cfe9ff' opacity='.35'/%3E%3Ccircle cx='409' cy='478' r='0.9' fill='%23fff' opacity='.9'/%3E%3Ccircle cx='166' cy='178' r='0.7' fill='%23fff' opacity='.35'/%3E%3Ccircle cx='480' cy='153' r='1.2' fill='%23ffe3c9' opacity='.9'/%3E%3Ccircle cx='362' cy='163' r='1.2' fill='%23fff' opacity='.35'/%3E%3Ccircle cx='18' cy='109' r='1.2' fill='%23fff' opacity='.6'/%3E%3Ccircle cx='203' cy='220' r='0.7' fill='%23cfe9ff' opacity='.35'/%3E%3Ccircle cx='303' cy='517' r='0.7' fill='%23cfe9ff' opacity='.6'/%3E%3Ccircle cx='561' cy='433' r='0.7' fill='%23fff' opacity='.9'/%3E%3Ccircle cx='366' cy='473' r='1.2' fill='%23ffe3c9' opacity='.9'/%3E%3Ccircle cx='137' cy='548' r='0.7' fill='%23fff' opacity='.6'/%3E%3Ccircle cx='191' cy='8' r='0.7' fill='%23fff' opacity='.35'/%3E%3Ccircle cx='488' cy='127' r='1.2' fill='%23fff' opacity='.6'/%3E%3Ccircle cx='534' cy='547' r='1.2' fill='%23ffe3c9' opacity='.35'/%3E%3Ccircle cx='577' cy='62' r='0.7' fill='%23fff' opacity='.6'/%3E%3Ccircle cx='47' cy='104' r='1.2' fill='%23ffe3c9' opacity='.9'/%3E%3Ccircle cx='32' cy='68' r='0.9' fill='%23cfe9ff' opacity='.9'/%3E%3C/svg%3E");--stars2:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Ccircle cx='521' cy='528' r='1.6' fill='%23cfe9ff' opacity='.6'/%3E%3Ccircle cx='524' cy='550' r='2' fill='%23fff' opacity='.9'/%3E%3Ccircle cx='539' cy='269' r='2.4' fill='%23fff' opacity='.6'/%3E%3Ccircle cx='144' cy='430' r='1.6' fill='%23ffe3c9' opacity='.6'/%3E%3Ccircle cx='327' cy='78' r='2.4' fill='%23fff' opacity='.6'/%3E%3Ccircle cx='78' cy='221' r='2.4' fill='%23cfe9ff' opacity='.35'/%3E%3Ccircle cx='162' cy='378' r='1.6' fill='%23cfe9ff' opacity='.35'/%3E%3Ccircle cx='482' cy='228' r='2.4' fill='%23fff' opacity='.6'/%3E%3Ccircle cx='502' cy='170' r='2.4' fill='%23fff' opacity='.35'/%3E%3Ccircle cx='445' cy='531' r='2' fill='%23cfe9ff' opacity='.6'/%3E%3Ccircle cx='204' cy='369' r='2' fill='%23fff' opacity='.9'/%3E%3Ccircle cx='378' cy='23' r='2' fill='%23ffe3c9' opacity='.6'/%3E%3Ccircle cx='22' cy='397' r='2' fill='%23cfe9ff' opacity='.9'/%3E%3Ccircle cx='69' cy='119' r='1.6' fill='%23fff' opacity='.35'/%3E%3Ccircle cx='275' cy='282' r='1.6' fill='%23fff' opacity='.6'/%3E%3Ccircle cx='136' cy='436' r='2.4' fill='%23cfe9ff' opacity='.6'/%3E%3C/svg%3E")}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--stars) var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Familjen Grotesk",system-ui,sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+h2{font-size:clamp(26px,4vw,38px)}p{margin:0;max-width:66ch}
+.band{padding:clamp(24px,4vw,52px) max(16px,calc(50vw - 590px))}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--act);outline-offset:2px}
+.small{font-size:14px;color:var(--mute)}[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.g{--f:var(--g);--s:var(--gs)}.y{--f:var(--y);--s:var(--ys)}.r{--f:var(--r);--s:var(--rs)}
+.chip{background:var(--f);border-radius:99px;padding:3px 11px;font-size:14px;font-weight:600;white-space:nowrap}s{color:var(--mute);white-space:nowrap}
+</style></head><body>
+<p id="demo" data-t="demo">Demo: alle priser, butikker og anmeldelser er opdigtede. Brug dem ikke til at købe efter.</p>
+
+<style>
+header{background:radial-gradient(60% 90% at 78% 20%,#8c2f7e 0,transparent 70%),radial-gradient(50% 90% at 45% 105%,#14607f 0,transparent 70%),radial-gradient(45% 80% at 5% 0,#2f2a8f 0,transparent 75%),#0d0b2a;color:var(--ink);position:relative;overflow:hidden}
+header::before,header::after{content:"";position:absolute;inset:0;background:var(--stars)}header::after{background:var(--stars2);animation:tw 5s ease-in-out infinite alternate;pointer-events:none}@keyframes tw{from{opacity:.45}to{opacity:1}}
+.planet{position:absolute;right:-60px;bottom:-210px;width:min(48vw,520px)}@media(max-width:760px){.planet{width:300px;right:-120px;bottom:-150px;opacity:.7}}
+header .band{z-index:1;padding-top:16px;position:relative}
+.logo{font:700 24px "Familjen Grotesk",sans-serif;color:inherit;text-decoration:none;display:inline-flex;min-height:44px;align-items:center}
+header h1{font-size:clamp(34px,6vw,52px);line-height:1.03;max-width:12em;margin:clamp(16px,4vw,44px) 0 12px}
+header p{max-width:36ch;font-size:17px}
+#q{width:min(100%,560px);height:58px;margin-top:22px;padding:0 20px;border:3px solid var(--act);border-radius:14px;background:#f4f1ff;color:var(--dark);color-scheme:light;font-size:18px;display:block}
+#q::placeholder{color:#6b5057}
+.nav{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;position:relative;z-index:1}.nav div{display:flex;flex-wrap:wrap;gap:8px}.hw{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;background:var(--act);color:var(--on);font-weight:700;text-decoration:none}.nav select{background:#14123a;border-color:#7d78b8;max-width:170px}
+.key{filter:drop-shadow(0 14px 26px #06051a99);position:absolute;right:-70px;top:52px;width:min(46vw,560px);transform:rotate(-14deg)}
+@media(max-width:760px){.key{width:330px;right:-190px;top:40px;opacity:.5}}
+</style>
+<header>
+<svg class="planet" viewBox="0 0 520 520" aria-hidden="true"><defs><linearGradient id="pg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb27a"/><stop offset=".45" stop-color="#d9528c"/><stop offset="1" stop-color="#3b1f7a"/></linearGradient><clipPath id="pc"><circle cx="260" cy="260" r="210"/></clipPath></defs><circle cx="260" cy="260" r="224" fill="#ffb9d8" opacity=".14"/><circle cx="260" cy="260" r="210" fill="url(#pg)"/><g clip-path="url(#pc)"><path d="M30 170q120 40 240 5t230 15v34q-120-30-235 2T30 206Z" fill="#fff" opacity=".16"/><path d="M30 268q130 34 250 2t220 12v20q-110-22-222 6T30 296Z" fill="#2b1560" opacity=".28"/><path d="M260 50a210 210 0 0 1 0 420 260 260 0 0 0 0-420Z" transform="translate(70 0)" fill="#160a3a" opacity=".45"/></g></svg>
+<svg class="key" viewBox="0 0 600 330" aria-hidden="true"><path fill="#d63f1e" d="M150 42a118 118 0 1 0 108 166h52l26 26 28-26 26 26 28-26 26 26 28-26h60l42-44-42-44H258A118 118 0 0 0 150 42Z" transform="translate(10 16)"/><path fill="#ffd9cc" d="M150 42a118 118 0 1 0 108 166h52l26 26 28-26 26 26 28-26 26 26 28-26h60l42-44-42-44H258A118 118 0 0 0 150 42Z"/><path fill="#fff" d="M258 120h274l12 13H262z"/><path fill="#1d0f14" d="M96 124h24v24h24v24h-24v24H96v-24H72v-24h24z"/><circle cx="184" cy="142" r="13" fill="#1b2ad6"/><circle cx="208" cy="178" r="13" fill="#ff5f3a"/></svg>
+<div class="band"><div class="nav"><a class="logo" href="#start">RiskyKeys</a><div><a class="hw" href="#how-it-works" data-t="w_nav">Sådan virker det</a><select id="land" aria-label="Land"></select><select id="lang" aria-label="Sprog"><option value="1">English</option><option value="0">Dansk</option><option value="2">Deutsch</option><option value="3">Svenska</option><option value="4">Français</option><option value="5">Español</option><option value="6">Português</option><option value="7">Polski</option></select></div></div>
+<div id="hero"><h1 data-t="h1">Se prisen. Kend risikoen.</h1><p data-t="sub">Find billige spilnøgler, der virker i dit land. Åbn et spil for at se risikoen hos hver butik.</p></div>
+<input id="q" type="search" placeholder="Søg efter et spil" aria-label="Søg efter et spil" autocomplete="off"></div>
+</header>
+
+<style>
+.bar{background:#1a1838e6;padding-block:14px;display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center}
+.bar label{display:flex;align-items:center;gap:9px;min-height:44px;font-weight:500}
+.bar .sl{gap:14px;flex:1 1 300px}.bar .sl>span{white-space:nowrap}.bar .sl input{width:auto;flex:1;height:30px}
+.bar input{width:20px;height:20px;accent-color:var(--act);flex:none}
+select{height:44px;border:1.5px solid var(--ink);border-radius:10px;background:var(--bg);padding:0 10px}
+</style>
+<section id="filters" class="band bar" aria-label="Filtre">
+
+<label><input type="checkbox" id="dk"><span data-t="works">Virker i mit land</span></label>
+<label><span data-t="payl">Betaling</span> <select id="pay"><option value="kort" data-t="card">Kort</option><option value="paypal">PayPal</option></select></label>
+</section>
+
+<style>
+.top{display:flex;flex-wrap:wrap;gap:14px 24px;justify-content:space-between;align-items:center}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tabs button{min-height:44px;padding:0 16px;border:1.5px solid var(--ink);border-radius:99px;background:none;font-weight:600}
+.tabs [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.sels{display:flex;flex-wrap:wrap;gap:8px}#mg{display:block;margin:0 auto 28px}#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:clamp(28px,4vw,44px) 28px;margin:30px 0 28px}
+.game{color:inherit;text-decoration:none;display:block}
+.art{display:flex;align-items:flex-end;height:180px;border-radius:18px;padding:14px;position:relative;overflow:hidden;color:#fff;font:700 24px/1.05 "Familjen Grotesk",sans-serif}
+.art svg{position:absolute;inset:0;width:100%;height:100%}.art span{position:relative}
+.gcov{position:absolute;inset:0;overflow:hidden;opacity:0;transition:opacity .25s}.gcov.cvin{opacity:1}.gcov img{position:absolute}.gcov img:first-child{inset:-24px;width:calc(100% + 48px);height:calc(100% + 48px);object-fit:cover;filter:blur(14px) brightness(.5)}.gcov img:last-child{right:0;top:0;height:100%;width:auto;aspect-ratio:3/4;object-fit:cover}.art:has(.gcov.cvin) span{max-width:calc(100% - 135px);text-shadow:0 1px 6px #000;overflow-wrap:anywhere;font-size:20px}
+.game:hover .art{outline:3px solid var(--act);outline-offset:2px}
+.pr{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;padding-top:12px}.pr b{font:700 27px/1 "Familjen Grotesk",sans-serif;white-space:nowrap}
+.pr small{font:500 15px Figtree,sans-serif}.ch{display:flex;flex-wrap:wrap;gap:6px;padding-top:10px}.none{border:1.5px solid var(--ink)}.save{background:var(--ink);color:var(--bg)}
+</style>
+<main>
+<section class="band" id="list"><div class="top"><h2 id="lh">Populære spil</h2><div class="sels"><select id="gen" aria-label="Genre"></select><select id="sort" aria-label="Sortering"><option value="pop" data-t="spop">Mest kendte</option><option value="save" data-t="ssave">Største besparelse</option><option value="price" data-t="sprice">Laveste pris</option><option value="name" data-t="sname">Navn</option></select></div></div><div class="tabs" id="plats" style="margin-top:18px"></div><div hidden></div>
+<div id="grid"></div><button class="go" id="mg" hidden></button><p class="small" data-t="test">Prototype: alle priser, butikker og anmeldelser er opdigtede testdata.</p></section>
+
+<style>
+.back{color:var(--act);font-weight:600;min-height:44px;display:inline-flex;align-items:center}
+.lead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:clamp(20px,4vw,52px);align-items:center;margin:8px 0 36px}
+#dt{margin-bottom:14px}#sold{margin-bottom:28px}#kind{display:grid;grid-template-columns:1fr 1fr;gap:12px}#kind button{min-height:64px;border:2px solid var(--line);border-radius:16px;background:none;text-align:left;padding:12px 18px;font:700 22px/1.2 "Familjen Grotesk",sans-serif}#kind small{display:block;font:500 15px/1.4 Figtree,sans-serif}#kind [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}#ki{margin:14px 0 20px;max-width:75ch}#ofl{display:flex;flex-wrap:wrap;gap:12px;margin:14px 0 30px}#ofl a{flex:1 1 200px;border:1.5px solid var(--line);border-radius:16px;padding:14px 18px;color:inherit;text-decoration:none}#ofl a:hover{border-color:var(--ink)}#ofl b{display:block;font-size:22px}.lim{padding:8px 20px;border-radius:14px;margin-bottom:20px}.lead .art{height:230px;font-size:34px}#off{font-size:18px;margin:12px 0 18px}
+#picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px}
+.pick{background:var(--f);border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:6px}
+.pick h3{font-size:20px}.pick .big{font:700 46px/1.05 "Familjen Grotesk",sans-serif;margin-top:10px}.pick p{flex:1}
+.pick .rk{font-weight:700;font-size:18px}.pick .go{margin-top:12px}
+.go{min-height:46px;padding:0 18px;border:0;border-radius:11px;background:var(--act);color:var(--on);font-weight:700;white-space:nowrap}
+.pick .go{background:var(--ink);color:var(--bg)}
+.sec{margin:clamp(44px,6vw,72px) 0 8px;font-size:clamp(24px,3.4vw,30px)}
+svg.c{width:100%;display:block;margin-top:14px}svg.c text{fill:var(--mute);font-size:13px}svg.c .lb{fill:var(--ink);font-weight:700;font-size:14px;paint-order:stroke;stroke:var(--f);stroke-width:4px}
+#offers{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px;align-items:start;margin-top:16px}
+.col{border-radius:20px;overflow:hidden;background:#17153a}.col h4{margin:0;background:var(--f);padding:14px 18px;font:700 20px "Familjen Grotesk",sans-serif;display:flex;justify-content:space-between;gap:10px}
+.col>p{padding:18px}.offer{padding:16px 18px;border-top:1px solid var(--line)}.offer:nth-child(2){border-top:0}
+.offer strong{display:block;font-size:16px}.offer .row{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.offer .sum{font-weight:700;font-size:21px;line-height:1.2;white-space:nowrap;flex:none}
+.offer .go{width:100%;margin-top:12px}.offer .tr{background:var(--bg)}
+#rt{display:none;margin-top:14px}
+@media(max-width:820px){#rt{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}#rt button{border-color:transparent;background:var(--f);color:var(--ink);padding:6px 4px;border-radius:12px;font-size:15px;line-height:1.25}#rt [aria-pressed=true]{border:3px solid var(--ink)}#offers{grid-template-columns:minmax(0,1fr)}#offers .col:not(.on){display:none}}
+.mr{width:100%;min-height:52px;border:0;border-top:1px solid var(--line);background:none;color:var(--act);font-weight:700}#ad{margin-bottom:18px}.adc{display:grid;grid-template-columns:minmax(0,1.6fr) auto minmax(0,1.2fr) auto;gap:8px 26px;align-items:center;border:2px solid var(--act);border-radius:20px;background:#17153a;padding:16px 22px}.adc strong{display:block;font-size:19px;margin-top:6px}.adc .sum{font:700 32px/1.1 "Familjen Grotesk",sans-serif;white-space:nowrap}.adc .sum small{display:block;font:500 14px/1.4 Figtree,sans-serif;color:var(--mute)}
+.tag{display:inline-block;border:1.5px solid var(--act);color:var(--act);border-radius:7px;padding:1px 9px;font-size:14px;font-weight:700}.pick .tag{border-color:currentColor;color:inherit;font-size:13px;margin-left:4px}.offer .tag{font-size:13px;margin-top:4px}
+@media(max-width:760px){.adc{grid-template-columns:minmax(0,1fr) auto}.adc .rq,.adc .go{grid-column:1/-1}}
+.lk{display:block;margin-top:10px;border:1.5px solid var(--ys);border-radius:10px;padding:6px 12px;font-size:14px;font-weight:600}.cv{display:block;margin-top:8px;font-size:14px;font-weight:600;padding-left:22px;position:relative}.cv::before{content:"";position:absolute;left:1px;top:4px;width:9px;height:9px;border:2px solid currentColor;border-radius:50%}.cv.cvin{color:light-dark(#0f5c37,#7ce3a9)}.cv.cvin::before{background:currentColor}.warn{border:2px solid var(--ink);border-radius:12px;padding:12px 14px;margin:14px 0}.tr{height:9px;border-radius:9px;background:var(--soft);overflow:hidden;margin:5px 0}.tr i{display:block;height:100%;background:var(--s)}
+.note{background:var(--soft);border-radius:14px;padding:16px 18px;margin-top:14px;max-width:none}
+.two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(24px,5vw,60px)}
+.alarm{display:flex;gap:8px;margin:14px 0 8px}.alarm input{width:120px;height:46px;border:1.5px solid var(--ink);border-radius:11px;background:var(--bg);padding:0 12px}
+@media(max-width:760px){.lead,.two{grid-template-columns:minmax(0,1fr)}.lead .art{height:150px}}
+</style>
+<section class="band" id="detail" hidden>
+<a class="back" href="#start" data-t="back">Tilbage til alle spil</a>
+<div class="lead"><div id="dart"></div><div><h2 id="dt"></h2><p id="off"></p><div class="tabs" id="dp"></div></div></div>
+<p class="note" id="sold" data-t="sold" hidden></p><h3 class="sec" data-t="offh" style="margin-top:8px">Officielle priser</h3><div id="ofl"></div><div id="keys"><div id="kind"></div><p id="ki"></p><p class="note" id="vpn" data-t="vpn" style="margin:0 0 20px" hidden>Du ser nøgler fra alle regioner. En landelåst nøgle kan blive afvist, og det tæller ikke med i risikoen. VPN kan være imod platformens regler og koste dig din konto.</p><div class="bar lim"><label class="sl"><span><span data-t="max">Højeste risiko</span> <b id="mv"></b></span><input type="range" id="max" min="5" max="40" step="1"></label></div><p class="note" id="nores" data-t="empty" hidden>Ingen tilbud her med dine filtre.</p><div id="res"><div id="ad"></div><div id="picks"></div>
+<h3 class="sec" data-t="map">Billigt eller sikkert? Alle nøgler på ét kort</h3><p class="small" data-t="maps">Længst til venstre er billigst. Længst nede er sikrest.</p><svg class="c" id="map" height="330" role="img" aria-label="Pris og risiko"></svg>
+<h3 class="sec"><span data-t="all">Alle tilbud</span> <span id="ofn"></span></h3><div class="tabs" id="rt"></div><div id="offers"></div><p class="note" id="hid"></p>
+<h3 class="sec" data-t="how">Sådan regner vi risikoen ud</h3><p data-t="how1">Risikoen er andelen af anmeldelser, der handler om problemer: nøgler, der ikke virkede, blev spærret eller aldrig kom. Vi bruger kun de seneste 3 måneder. Er der under 50 anmeldelser, bruger vi 12 måneder, og ældre tæller aldrig med. På markedspladser regner vi på den enkelte sælger.</p><p style="margin-top:10px" data-t="how2">Har en sælger få anmeldelser, trækker vi tallet mod 20 %, indtil der er flere. Prisen tæller ikke med. Procenten er et skøn til at sammenligne med, ikke din præcise chance for at blive snydt. Bedste balance er besparelsen minus to gange risikoen.</p>
+<div class="two"><div><h3 class="sec" data-t="hist">Laveste pris de sidste 12 måneder</h3><svg class="c" id="hist" height="220" role="img" aria-label="Prishistorik"></svg></div>
+<div><h3 class="sec" data-t="alarm">Få besked, når prisen falder</h3><div class="alarm"><input id="al" type="number" min="1" inputmode="numeric" aria-label="Pris"><button class="go" id="alb" data-t="set">Sæt alarm</button></div><p class="small" id="alt" role="status"></p></div></div>
+</div></div><p class="small" style="margin-top:28px" data-t="test">Prototype: alle priser, butikker og anmeldelser er opdigtede testdata.</p>
+</section>
+<style>
+#howto h2{font-size:clamp(32px,5vw,48px)}#howto>p{font-size:18px;margin:12px 0 0}
+.steps{list-style:none;padding:0;margin:44px 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;position:relative}
+.steps::before{content:"";position:absolute;left:40px;right:22%;top:39px;border-top:3px dotted #7d78b8}
+.steps li{position:relative}.steps svg{width:80px;height:80px;display:block;margin-bottom:14px}.steps h3{font-size:21px}.steps p{margin-top:6px;color:var(--mute)}
+.steps .chip{display:inline-block;background:var(--ys);color:#1a1400;margin-top:10px;white-space:normal}
+.rv{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:8px 22px;align-items:center;background:#17153a;border-radius:16px;padding:16px 20px;margin-top:12px}.rv q{font-size:18px}.rv b{background:var(--f);border-radius:12px;padding:10px 16px}
+.tips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:16px}.tips div{background:#17153a;border-radius:20px;padding:22px 24px}.tips h3{font-size:22px}.tips ul{margin:10px 0 0;padding-left:20px}.tips li{margin-top:8px}
+#howto .go{display:inline-flex;align-items:center;text-decoration:none;margin-top:32px}
+@media(max-width:480px){.nav{align-items:flex-start}.nav div{flex-wrap:nowrap}.nav select{max-width:104px;padding:0 6px}.hw{padding:0 10px;font-size:15px;white-space:nowrap}}
+@media(max-width:820px){.steps{grid-template-columns:minmax(0,1fr);gap:26px}.steps::before{left:39px;right:auto;top:20px;bottom:80px;border-top:0;border-left:3px dotted #7d78b8}.steps li{padding-left:100px;min-height:80px}.steps svg{position:absolute;left:0;top:0}.tips,.rv{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="howto" hidden><h2 data-t="w_nav">Sådan virker det</h2><p data-t="w_sub">RiskyKeys sælger ikke noget. Vi viser prisen og risikoen, og du vælger selv butikken.</p><ol class="steps"><li><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="38" fill="#0b0a1e"/><circle cx="40" cy="40" r="31" fill="#7be3f7"/><path d="M40 9a31 31 0 0 1 0 62 46 46 0 0 0 0-62Z" fill="#0a0820" opacity=".35"/><path d="M24 30h24M24 40h24M24 50h16" stroke="#0a0820" stroke-width="5" stroke-linecap="round"/></svg><h3 data-t="w1">Vi samler tilbud</h3><p data-t="w1b">Keys og accounts fra mange butikker, sammen med den officielle pris.</p><span class="chip" data-t="w_plan">Planlagt, ikke bygget endnu</span></li><li><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="38" fill="#0b0a1e"/><circle cx="40" cy="40" r="31" fill="#c58bff"/><path d="M40 9a31 31 0 0 1 0 62 46 46 0 0 0 0-62Z" fill="#0a0820" opacity=".35"/><circle cx="36" cy="37" r="11" fill="none" stroke="#0a0820" stroke-width="5" stroke-linecap="round"/><path d="m45 46 9 9" stroke="#0a0820" stroke-width="5" stroke-linecap="round"/></svg><h3 data-t="w2">AI læser nye anmeldelser</h3><p data-t="w2b">Hvert 30. minut finder den anmeldelser, der handler om rigtige problemer.</p><span class="chip" data-t="w_plan">Planlagt, ikke bygget endnu</span></li><li><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="38" fill="#0b0a1e"/><circle cx="40" cy="40" r="31" fill="#ffd34d"/><path d="M40 9a31 31 0 0 1 0 62 46 46 0 0 0 0-62Z" fill="#0a0820" opacity=".35"/><path d="M27 52V40M39 52V28M51 52V35" stroke="#0a0820" stroke-width="5" stroke-linecap="round"/></svg><h3 data-t="hw3">Risikoen regnes ud</h3><p data-t="w3b">Vi ser, hvor stor en andel der handler om problemer hos hver sælger. Kun friske anmeldelser tæller.</p></li><li><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="38" fill="#0b0a1e"/><circle cx="40" cy="40" r="31" fill="#5fe0ab"/><path d="M40 9a31 31 0 0 1 0 62 46 46 0 0 0 0-62Z" fill="#0a0820" opacity=".35"/><path d="m27 41 9 9 17-19" fill="none" stroke="#0a0820" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><h3 data-t="w4">Du vælger</h3><p data-t="w4b">Grøn, gul eller rød. Ved mellem og høj risiko spørger vi dig en ekstra gang.</p></li></ol><h3 class="sec" data-t="w_ex">Eksempel: sådan skal AI'en sortere</h3><div class="rv" style="--f:var(--r)"><q data-t="wa">Nøglen var allerede brugt, og sælgeren svarer ikke.</q><b data-t="wa2">Tæller som problem</b></div><div class="rv" style="--f:var(--g)"><q data-t="wb">Leveringen tog ti minutter, men nøglen virkede.</q><b data-t="wb2">Nøglen virkede</b></div><div class="rv" style="--f:#35316a"><q data-t="wc">Spillet er kedeligt.</q><b data-t="wc2">Handler ikke om sælgeren</b></div><p class="small" style="margin-top:14px" data-t="w_note">Anmeldelserne er opdigtede. AI kan tage fejl, så man skal altid kunne se tallene bag og melde en fejl.</p><div class="tips" style="margin-top:44px"><div><h3 data-t="w_src">Hvor kommer tallene fra?</h3><p style="margin-top:10px" data-t="w_srcb">I demoen er alle tal opdigtede. På den færdige side skal priserne komme fra butikkerne og risikoen fra nye anmeldelser.</p></div><div><h3 data-t="w_mon">Hvordan tjener siden penge?</h3><p style="margin-top:10px" data-t="w_monb">Det gør den ikke endnu. Planen er provision og annoncer. En annonce står øverst, fordi butikken har betalt, og den er altid mærket. Penge ændrer aldrig risikoen, og butikker uden provision er også med.</p></div></div><h3 class="sec" data-t="w_safe">Sådan køber du mere sikkert</h3><div class="tips"><div><h3 data-t="keys">Keys</h3><ul><li data-t="wk1">Tjek, at nøglen virker i dit land.</li><li data-t="wk2">Betal med kort eller PayPal, så det er lettere at klage.</li><li data-t="wk3">Indløs nøglen med det samme, og gem kvitteringen.</li></ul></div><div><h3 data-t="accs">Accounts</h3><ul><li data-t="wo1">Regn med, at du kan miste kontoen igen.</li><li data-t="wo2">Gem aldrig dit betalingskort på en købt konto.</li><li data-t="wo3">Brug ikke en adgangskode, du har andre steder.</li></ul></div></div><a class="go" href="#start" data-t="w_cta">Se spillene</a></section></main>
+
+<style>
+footer{background:var(--stars) var(--dark)}footer .band{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:28px}
+.src{text-align:center;padding:0 20px 28px}.src a{color:inherit}
+footer h3{font-size:20px;margin-bottom:8px}footer p{color:var(--mute)}
+#toast{position:fixed;left:16px;right:16px;bottom:16px;margin:auto;max-width:520px;background:var(--ink);color:var(--bg);padding:14px 18px;border-radius:12px}
+</style>
+<footer><div class="band"><div><h3 data-t="f1">Om RiskyKeys</h3><p data-t="f1b">RiskyKeys bliver lavet af en gamer, der selv er blevet snydt. Siden er under udvikling og tjener ingen penge.</p></div><div><h3 data-t="f2">Key eller account?</h3><p data-t="f2b">En key lægger spillet på din egen konto. En account er adgang til en konto, en anden har oprettet, og den kan du miste.</p></div><div><h3 data-t="f3">Hvad betyder region?</h3><p data-t="f3b">Nogle nøgler virker kun i bestemte lande. Vælg dit land øverst, så skjuler vi dem, du ikke kan bruge.</p></div></div><p class="src"><a href="https://www.igdb.com" target="_blank" rel="noopener" data-t="igdb">Spildata fra IGDB</a></p></footer>
+<style>
+dialog{border:0;border-radius:22px;padding:clamp(20px,5vw,34px);width:min(520px,calc(100% - 32px));background:#15133a;color:var(--ink);border:1.5px solid var(--line)}dialog::backdrop{background:#05041acc}
+dialog .big{font:700 64px/1 "Familjen Grotesk",sans-serif;background:var(--f);border-radius:16px;padding:18px 20px;margin:16px 0 12px}dialog ul{padding-left:20px;margin:12px 0}
+.bt{display:grid;gap:8px;margin-top:20px}.bt button{min-height:48px;border-radius:11px;font-weight:700;white-space:normal;padding:8px 16px}.bt button+button{border:1.5px solid var(--ink);background:none}
+</style><dialog id="dlg"></dialog>
+<div id="toast" role="status" hidden></div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const T={h1:[,'See the price. Know the risk.','Preis sehen. Risiko kennen.'],sub:[,'Find cheap game keys that work in your country. Open a game to see the risk at each store.','Finde günstige Game-Keys, die in deinem Land funktionieren. Öffne ein Spiel, um das Risiko bei jedem Shop zu sehen.'],max:[,'Highest risk','Höchstes Risiko'],works:[,'Works in my country','Funktioniert in meinem Land'],hideacc:[,'Hide accounts','Accounts ausblenden'],payl:[,'Payment','Zahlung'],card:[,'Card','Karte'],ssave:[,'Biggest saving','Größte Ersparnis'],sprice:[,'Lowest price','Niedrigster Preis'],sname:[,'Name','Name'],test:[,'Prototype: all prices, stores and reviews are invented test data.','Prototyp: Alle Preise, Shops und Bewertungen sind erfundene Testdaten.'],back:[,'Back to all games','Zurück zu allen Spielen'],map:[,'Cheap or safe? Every key on one map','Günstig oder sicher? Alle Keys auf einer Karte'],maps:[,'Furthest left is cheapest. Furthest down is safest.','Ganz links ist am günstigsten. Ganz unten ist am sichersten.'],all:[,'All offers','Alle Angebote'],how:[,'How we work out the risk','So berechnen wir das Risiko'],how1:[,'Risk is the share of reviews that report a problem: keys that failed, were revoked or never arrived. We only use the last 3 months. With fewer than 50 reviews we use 12 months, and older ones never count. On marketplaces we score each seller.','Das Risiko ist der Anteil der Bewertungen, die ein Problem melden: Keys, die nicht funktionierten, gesperrt wurden oder nie ankamen. Wir nutzen nur die letzten 3 Monate. Bei weniger als 50 Bewertungen nehmen wir 12 Monate, ältere zählen nie. Auf Marktplätzen bewerten wir jeden Verkäufer.'],how2:[,'If a seller has few reviews, we pull the figure towards 20% until there are more. Price does not count. The percentage is an estimate for comparing offers, not your exact chance of being scammed. Best balance is the saving minus twice the risk.','Hat ein Verkäufer wenige Bewertungen, ziehen wir den Wert Richtung 20 %, bis es mehr sind. Der Preis zählt nicht. Die Prozentzahl ist eine Schätzung zum Vergleichen, nicht deine genaue Betrugswahrscheinlichkeit. Beste Balance ist die Ersparnis minus zweimal das Risiko.'],hist:[,'Lowest price over the last 12 months','Tiefster Preis der letzten 12 Monate'],alarm:[,'Get told when the price drops','Bescheid bekommen, wenn der Preis fällt'],set:[,'Set alert','Alarm setzen'],f1:[,'Ads and commission','Werbung und Provision'],f1b:[,'Store links are advertising links. We earn commission if you buy. It changes neither the risk nor the order.','Links zu Shops sind Werbelinks. Wir erhalten Provision, wenn du kaufst. Das ändert weder Risiko noch Reihenfolge.'],f2:[,'Key or account?','Key oder Account?'],f2b:[,'A key adds the game to your own account. An account is access to one somebody else created, and you can lose it.','Ein Key fügt das Spiel deinem eigenen Konto hinzu. Ein Account ist Zugang zu einem fremden Konto, und den kannst du verlieren.'],f3:[,'What does region mean?','Was bedeutet Region?'],f3b:[,'Some keys only work in certain countries. Choose your country at the top and we hide the ones you cannot use.','Manche Keys funktionieren nur in bestimmten Ländern. Wähle oben dein Land, dann blenden wir unbrauchbare aus.'],
+empty:['Ingen tilbud her med dine filtre.','No offers here with your filters.','Keine Angebote mit deinen Filtern.'],from:['Fra','From','Ab'],w3:['seneste 3 måneder','last 3 months','letzte 3 Monate'],w12:['seneste 12 måneder','last 12 months','letzte 12 Monate'],up:['Risikoen er steget','Risk has gone up','Risiko ist gestiegen'],dn:['Risikoen er faldet','Risk has gone down','Risiko ist gesunken'],
+dh:['Er du med på risikoen?','Are you fine with the risk?','Ist dir das Risiko bewusst?'],ca:['Cirka','About','Etwa'],d1:['af 100 anmeldelser handler om problemer.','out of 100 reviews report problems.','von 100 Bewertungen melden Probleme.'],d2:['Du sparer','You save','Du sparst'],d3:['Går det galt, kan du miste','If it goes wrong, you could lose','Geht es schief, verlierst du bis zu'],d4:['Indløs nøglen med det samme, og gem kvitteringen. Så opdager du en fejl, mens du stadig kan klage.','Redeem the key straight away and keep the receipt, so you spot a problem while you can still complain.','Löse den Key sofort ein und behalte die Quittung, damit du Probleme bemerkst, solange du reklamieren kannst.'],dy:['Ja, fortsæt til butikken','Yes, go to the store','Ja, weiter zum Shop'],dn2:['Se det sikreste i stedet','See the safest instead','Lieber das Sicherste ansehen'],dc:['Annuller','Cancel','Abbrechen'],
+q:['Søg efter et spil','Search for a game','Spiel suchen'],pop:['Populære spil','Popular games','Beliebte Spiele'],found:['spil fundet','found','gefunden'],none:['Ingen spil passer. Prøv en anden stavemåde eller vælg Alle.','No games match. Try another spelling or choose All.','Keine Treffer. Versuche eine andere Schreibweise oder wähle Alle.'],any:['Alle','All','Alle'],risk:['risiko','risk','Risiko'],g:['Lav risiko','Low risk','Niedriges Risiko'],y:['Mellem risiko','Medium risk','Mittleres Risiko'],r:['Høj risiko','High risk','Hohes Risiko'],safe:['Sikrest','Safest','Am sichersten'],bal:['Bedste balance','Best balance','Beste Balance'],low:['Billigst','Cheapest','Am günstigsten'],costs:['Pris hos','Price at','Preis bei'],than:['under','below','unter'],stock:['på lager','in stock','auf Lager'],of:['af','of','von'],prob:['anmeldelser om problemer','reviews report problems','Bewertungen melden Probleme'],fee:['i gebyr','fee','Gebühr'],nofee:['Intet gebyr','No fee','Keine Gebühr'],go:['Til butik','Go to store','Zum Shop'],hid:['Skjult','Hidden','Ausgeblendet'],hr:['virker ikke i dit land','do not work in your country','funktionieren nicht in deinem Land'],ha:['er accounts','are accounts','sind Accounts'],hm:['er over din risikogrænse','are above your risk limit','liegen über deinem Risikolimit'],h0:['Ingen tilbud er skjult. Tjek region og type, før du køber.','No offers are hidden. Check region and type before you buy.','Keine Angebote ausgeblendet. Prüfe Region und Typ vor dem Kauf.'],alt:['I prototypen bliver der ikke sendt noget.','The prototype does not send anything.','Der Prototyp verschickt nichts.'],altset:['Alarm sat til','Alert set at','Alarm gesetzt bei'],toast:['Her bliver kunden sendt videre via dit provisionslink:','The customer would go through your commission link to:','Hier geht es über deinen Provisionslink zu:'],o:['Officiel forhandler','Official retailer','Offizieller Händler'],k:['Key shop','Key shop','Key-Shop'],m:['Sælger på markedsplads','Marketplace seller','Marktplatz-Verkäufer'],GL:['Global','Global','Global'],EU:['Europa','Europe','Europa'],NA:['Nordamerika','North America','Nordamerika'],LA:['Latinamerika','Latin America','Lateinamerika'],TR:['Tyrkiet','Turkey','Türkei']};
+document.querySelectorAll('[data-t]').forEach(e=>(T[e.dataset.t]??=[])[0]=e.textContent);
+// Tekster pr. sprog: 0 dansk, 1 engelsk, 2 tysk, 3 svensk, 4 fransk, 5 spansk, 6 portugisisk, 7 polsk
+const X={0:{
+Key:"Key",
+Account:"Account",
+found:"Spil fundet",
+hr:"virker ikke i dit land",
+ha:"accounts",
+hm:"over din risikogrænse",
+AS:"Asien",
+AF:"Afrika",
+aland:"Land",
+alang:"Sprog",
+asort:"Sortering",
+aprice:"Ønsket pris"},
+1:{
+Key:"Key",
+Account:"Account",
+found:"Games found",
+costs:"Price on",
+hr:"not usable in your country",
+ha:"accounts",
+hm:"above your risk limit",
+dh:"Are you OK with the risk?",
+AS:"Asia",
+AF:"Africa",
+aland:"Country",
+alang:"Language",
+asort:"Sort by",
+aprice:"Target price"},
+2:{
+Key:"Key",
+Account:"Account",
+found:"Gefundene Spiele",
+hr:"in deinem Land nicht nutzbar",
+ha:"Accounts",
+hm:"über deinem Risikolimit",
+none:"Keine Treffer. Versuche eine andere Schreibweise oder wähle „Alle“.",
+AS:"Asien",
+AF:"Afrika",
+aland:"Land",
+alang:"Sprache",
+asort:"Sortierung",
+aprice:"Wunschpreis"},
+3:{
+Key:"Nyckel",
+Account:"Konto",
+h1:"Se priset. Känn till risken.",
+sub:"Hitta billiga spelnycklar som fungerar i ditt land. Öppna ett spel för att se risken hos varje butik.",
+max:"Högsta risk",
+works:"Fungerar i mitt land",
+hideacc:"Dölj konton",
+payl:"Betalning",
+card:"Kort",
+ssave:"Störst besparing",
+sprice:"Lägsta pris",
+sname:"Namn",
+test:"Prototyp: alla priser, butiker och recensioner är påhittade testdata.",
+back:"Tillbaka till alla spel",
+map:"Billigt eller säkert? Alla nycklar på en karta",
+maps:"Längst till vänster är billigast. Längst ner är säkrast.",
+all:"Alla erbjudanden",
+how:"Så räknar vi ut risken",
+how1:"Risken är andelen recensioner som handlar om problem: nycklar som inte fungerade, spärrades eller aldrig kom. Vi använder bara de senaste 3 månaderna. Vid färre än 50 recensioner använder vi 12 månader, och äldre räknas aldrig. På marknadsplatser bedömer vi varje säljare för sig.",
+how2:"Har en säljare få recensioner drar vi siffran mot 20 % tills det finns fler. Priset räknas inte in. Procenttalet är en uppskattning för att jämföra erbjudanden, inte din exakta risk att bli lurad. Bästa balans är besparingen minus två gånger risken.",
+hist:"Lägsta pris de senaste 12 månaderna",
+alarm:"Få besked när priset sjunker",
+set:"Skapa bevakning",
+f1:"Reklam och provision",
+f1b:"Länkar till butiker är reklamlänkar. Vi får provision om du köper. Det ändrar varken risken eller ordningen.",
+f2:"Nyckel eller konto?",
+f2b:"En nyckel lägger till spelet på ditt eget konto. Ett köpt konto har skapats av någon annan, och du kan förlora det.",
+f3:"Vad betyder region?",
+f3b:"Vissa nycklar fungerar bara i vissa länder. Välj ditt land högst upp, så döljer vi dem du inte kan använda.",
+empty:"Inga erbjudanden här med dina filter.",
+from:"Från",
+w3:"senaste 3 månaderna",
+w12:"senaste 12 månaderna",
+up:"Risken har ökat",
+dn:"Risken har minskat",
+dh:"Är du med på risken?",
+ca:"Cirka",
+d1:"av 100 recensioner handlar om problem.",
+d2:"Du sparar",
+d3:"Om det går fel kan du förlora",
+d4:"Lös in nyckeln direkt och spara kvittot, så upptäcker du fel medan du fortfarande kan reklamera.",
+dy:"Ja, fortsätt till butiken",
+dn2:"Visa det säkraste i stället",
+dc:"Avbryt",
+q:"Sök efter ett spel",
+pop:"Populära spel",
+found:"Hittade spel",
+none:"Inga spel matchar. Prova en annan stavning eller välj Alla.",
+any:"Alla",
+risk:"risk",
+g:"Låg risk",
+y:"Medelhög risk",
+r:"Hög risk",
+safe:"Säkrast",
+bal:"Bästa balans",
+low:"Billigast",
+costs:"Pris på",
+than:"under",
+stock:"i lager",
+of:"av",
+prob:"recensioner om problem",
+fee:"i avgift",
+nofee:"Ingen avgift",
+go:"Till butiken",
+hid:"Dolda",
+hr:"fungerar inte i ditt land",
+ha:"konton",
+hm:"över din riskgräns",
+h0:"Inga erbjudanden är dolda. Kontrollera region och typ innan du köper.",
+alt:"Prototypen skickar inget.",
+altset:"Bevakning satt till",
+toast:"Här skickas kunden vidare via din provisionslänk:",
+o:"Officiell återförsäljare",
+k:"Nyckelbutik",
+m:"Säljare på marknadsplats",
+GL:"Global",
+EU:"Europa",
+NA:"Nordamerika",
+LA:"Latinamerika",
+AS:"Asien",
+AF:"Afrika",
+aland:"Land",
+alang:"Språk",
+asort:"Sortering",
+aprice:"Önskat pris"},
+4:{
+Key:"Clé",
+Account:"Compte",
+h1:"Voyez le prix. Connaissez le risque.",
+sub:"Trouvez des clés de jeu pas chères qui fonctionnent dans votre pays. Ouvrez un jeu pour voir le risque de chaque boutique.",
+max:"Risque maximal",
+works:"Fonctionne dans mon pays",
+hideacc:"Masquer les comptes",
+payl:"Paiement",
+card:"Carte",
+ssave:"Plus grosse économie",
+sprice:"Prix le plus bas",
+sname:"Nom",
+test:"Prototype : tous les prix, boutiques et avis sont des données de test inventées.",
+back:"Retour à tous les jeux",
+map:"Pas cher ou sûr ? Toutes les clés sur une carte",
+maps:"Plus c'est à gauche, moins c'est cher. Plus c'est bas, plus c'est sûr.",
+all:"Toutes les offres",
+how:"Comment nous calculons le risque",
+how1:"Le risque est la part des avis qui signalent un problème : clés qui n'ont pas fonctionné, ont été révoquées ou ne sont jamais arrivées. Nous utilisons uniquement les 3 derniers mois. En dessous de 50 avis, nous prenons 12 mois, et les plus anciens ne comptent jamais. Sur les places de marché, nous évaluons chaque vendeur.",
+how2:"Si un vendeur a peu d'avis, nous rapprochons le chiffre de 20 % jusqu'à ce qu'il y en ait davantage. Le prix ne compte pas. Ce pourcentage est une estimation pour comparer les offres, pas votre probabilité exacte de vous faire arnaquer. Le meilleur équilibre est l'économie moins deux fois le risque.",
+hist:"Prix le plus bas des 12 derniers mois",
+alarm:"Être prévenu quand le prix baisse",
+set:"Créer l'alerte",
+f1:"Publicité et commission",
+f1b:"Les liens vers les boutiques sont publicitaires. Nous touchons une commission si vous achetez. Cela ne change ni le risque ni l'ordre.",
+f2:"Clé ou compte ?",
+f2b:"Une clé ajoute le jeu à votre propre compte. Un compte acheté a été créé par quelqu'un d'autre, et vous pouvez le perdre.",
+f3:"Que veut dire la région ?",
+f3b:"Certaines clés ne fonctionnent que dans certains pays. Choisissez votre pays en haut et nous masquons celles que vous ne pouvez pas utiliser.",
+empty:"Aucune offre ici avec vos filtres.",
+from:"Dès",
+w3:"3 derniers mois",
+w12:"12 derniers mois",
+up:"Le risque a augmenté",
+dn:"Le risque a baissé",
+dh:"Acceptez-vous le risque ?",
+ca:"Environ",
+d1:"avis sur 100 signalent un problème.",
+d2:"Vous économisez",
+d3:"Si ça se passe mal, vous pouvez perdre",
+d4:"Activez la clé tout de suite et gardez le reçu, pour repérer un problème tant que vous pouvez encore réclamer.",
+dy:"Oui, aller à la boutique",
+dn2:"Voir la plus sûre",
+dc:"Annuler",
+q:"Rechercher un jeu",
+pop:"Jeux populaires",
+found:"Jeux trouvés",
+none:"Aucun jeu ne correspond. Essayez une autre orthographe ou choisissez Tous.",
+any:"Tous",
+risk:"de risque",
+g:"Risque faible",
+y:"Risque moyen",
+r:"Risque élevé",
+safe:"La plus sûre",
+bal:"Meilleur équilibre",
+low:"La moins chère",
+costs:"Prix sur",
+than:"de moins que sur",
+stock:"en stock",
+of:"sur",
+prob:"avis signalent un problème",
+fee:"de frais",
+nofee:"Sans frais",
+go:"Voir la boutique",
+hid:"Masquées",
+hr:"inutilisables dans votre pays",
+ha:"comptes",
+hm:"au-dessus de votre limite de risque",
+h0:"Aucune offre n'est masquée. Vérifiez la région et le type avant d'acheter.",
+alt:"Le prototype n'envoie rien.",
+altset:"Alerte réglée à",
+toast:"Ici, le client passerait par votre lien de commission vers :",
+o:"Revendeur officiel",
+k:"Boutique de clés",
+m:"Vendeur sur place de marché",
+GL:"Monde",
+EU:"Europe",
+NA:"Amérique du Nord",
+LA:"Amérique latine",
+AS:"Asie",
+AF:"Afrique",
+aland:"Pays",
+alang:"Langue",
+asort:"Trier par",
+aprice:"Prix souhaité"},
+5:{
+Key:"Clave",
+Account:"Cuenta",
+h1:"Mira el precio. Conoce el riesgo.",
+sub:"Encuentra claves de juegos baratas que funcionan en tu país. Abre un juego para ver el riesgo de cada tienda.",
+max:"Riesgo máximo",
+works:"Funciona en mi país",
+hideacc:"Ocultar cuentas",
+payl:"Pago",
+card:"Tarjeta",
+ssave:"Mayor ahorro",
+sprice:"Precio más bajo",
+sname:"Nombre",
+test:"Prototipo: todos los precios, tiendas y reseñas son datos de prueba inventados.",
+back:"Volver a todos los juegos",
+map:"¿Barato o seguro? Todas las claves en un mapa",
+maps:"Cuanto más a la izquierda, más barato. Cuanto más abajo, más seguro.",
+all:"Todas las ofertas",
+how:"Cómo calculamos el riesgo",
+how1:"El riesgo es la proporción de reseñas que cuentan un problema: claves que no funcionaron, fueron revocadas o nunca llegaron. Solo usamos los últimos 3 meses. Con menos de 50 reseñas usamos 12 meses, y las más antiguas nunca cuentan. En los marketplaces evaluamos a cada vendedor.",
+how2:"Si un vendedor tiene pocas reseñas, acercamos la cifra al 20 % hasta que haya más. El precio no cuenta. El porcentaje es una estimación para comparar ofertas, no tu probabilidad exacta de que te estafen. El mejor equilibrio es el ahorro menos dos veces el riesgo.",
+hist:"Precio más bajo de los últimos 12 meses",
+alarm:"Recibe un aviso cuando baje el precio",
+set:"Crear alerta",
+f1:"Publicidad y comisión",
+f1b:"Los enlaces a tiendas son publicitarios. Recibimos una comisión si compras. Eso no cambia ni el riesgo ni el orden.",
+f2:"¿Clave o cuenta?",
+f2b:"Una clave añade el juego a tu propia cuenta. Una cuenta comprada la creó otra persona, y puedes perderla.",
+f3:"¿Qué significa la región?",
+f3b:"Algunas claves solo funcionan en ciertos países. Elige tu país arriba y ocultamos las que no puedes usar.",
+empty:"No hay ofertas aquí con tus filtros.",
+from:"Desde",
+w3:"últimos 3 meses",
+w12:"últimos 12 meses",
+up:"El riesgo ha subido",
+dn:"El riesgo ha bajado",
+dh:"¿Aceptas el riesgo?",
+ca:"Unas",
+d1:"de cada 100 reseñas cuentan problemas.",
+d2:"Ahorras",
+d3:"Si sale mal, puedes perder",
+d4:"Activa la clave enseguida y guarda el recibo, así detectas un fallo mientras aún puedes reclamar.",
+dy:"Sí, ir a la tienda",
+dn2:"Ver la más segura",
+dc:"Cancelar",
+q:"Buscar un juego",
+pop:"Juegos populares",
+found:"Juegos encontrados",
+none:"Ningún juego coincide. Prueba a escribirlo de otra forma o elige Todos.",
+any:"Todos",
+risk:"de riesgo",
+g:"Riesgo bajo",
+y:"Riesgo medio",
+r:"Riesgo alto",
+safe:"La más segura",
+bal:"Mejor equilibrio",
+low:"La más barata",
+costs:"Precio en",
+than:"menos que en",
+stock:"en stock",
+of:"de",
+prob:"reseñas cuentan problemas",
+fee:"de comisión",
+nofee:"Sin comisión",
+go:"Ir a la tienda",
+hid:"Ocultas",
+hr:"no funcionan en tu país",
+ha:"cuentas",
+hm:"por encima de tu límite de riesgo",
+h0:"No hay ofertas ocultas. Comprueba la región y el tipo antes de comprar.",
+alt:"El prototipo no envía nada.",
+altset:"Alerta fijada en",
+toast:"Aquí el cliente pasaría por tu enlace de comisión a:",
+o:"Distribuidor oficial",
+k:"Tienda de claves",
+m:"Vendedor de marketplace",
+GL:"Global",
+EU:"Europa",
+NA:"Norteamérica",
+LA:"Latinoamérica",
+AS:"Asia",
+AF:"África",
+aland:"País",
+alang:"Idioma",
+asort:"Ordenar por",
+aprice:"Precio deseado"},
+6:{
+Key:"Chave",
+Account:"Conta",
+h1:"Veja o preço. Conheça o risco.",
+sub:"Encontre chaves de jogos baratas que funcionam no seu país. Abra um jogo para ver o risco de cada loja.",
+max:"Risco máximo",
+works:"Funciona no meu país",
+hideacc:"Ocultar contas",
+payl:"Pagamento",
+card:"Cartão",
+ssave:"Maior economia",
+sprice:"Menor preço",
+sname:"Nome",
+test:"Protótipo: todos os preços, lojas e avaliações são dados de teste inventados.",
+back:"Voltar para todos os jogos",
+map:"Barato ou seguro? Todas as chaves em um mapa",
+maps:"Quanto mais à esquerda, mais barato. Quanto mais embaixo, mais seguro.",
+all:"Todas as ofertas",
+how:"Como calculamos o risco",
+how1:"O risco é a parcela de avaliações que relatam um problema: chaves que não funcionaram, foram revogadas ou nunca chegaram. Usamos só os últimos 3 meses. Com menos de 50 avaliações, usamos 12 meses, e as mais antigas nunca contam. Em marketplaces, avaliamos cada vendedor.",
+how2:"Se um vendedor tem poucas avaliações, aproximamos o número de 20% até haver mais. O preço não conta. A porcentagem é uma estimativa para comparar ofertas, não a sua chance exata de cair em um golpe. O melhor equilíbrio é a economia menos duas vezes o risco.",
+hist:"Menor preço dos últimos 12 meses",
+alarm:"Receba um aviso quando o preço cair",
+set:"Criar alerta",
+f1:"Publicidade e comissão",
+f1b:"Os links para lojas são publicitários. Ganhamos comissão se você comprar. Isso não muda nem o risco nem a ordem.",
+f2:"Chave ou conta?",
+f2b:"Uma chave adiciona o jogo à sua própria conta. Uma conta comprada foi criada por outra pessoa, e você pode perdê-la.",
+f3:"O que significa região?",
+f3b:"Algumas chaves só funcionam em certos países. Escolha seu país no topo e ocultamos as que você não pode usar.",
+empty:"Nenhuma oferta aqui com seus filtros.",
+from:"A partir de",
+w3:"últimos 3 meses",
+w12:"últimos 12 meses",
+up:"O risco aumentou",
+dn:"O risco diminuiu",
+dh:"Você aceita o risco?",
+ca:"Cerca de",
+d1:"em cada 100 avaliações relatam problemas.",
+d2:"Você economiza",
+d3:"Se der errado, você pode perder",
+d4:"Ative a chave na hora e guarde o recibo, para notar um problema enquanto ainda pode reclamar.",
+dy:"Sim, ir para a loja",
+dn2:"Ver a mais segura",
+dc:"Cancelar",
+q:"Buscar um jogo",
+pop:"Jogos populares",
+found:"Jogos encontrados",
+none:"Nenhum jogo encontrado. Tente outra grafia ou escolha Todos.",
+any:"Todos",
+risk:"de risco",
+g:"Risco baixo",
+y:"Risco médio",
+r:"Risco alto",
+safe:"A mais segura",
+bal:"Melhor equilíbrio",
+low:"A mais barata",
+costs:"Preço na",
+than:"abaixo da",
+stock:"em estoque",
+of:"de",
+prob:"avaliações relatam problemas",
+fee:"de taxa",
+nofee:"Sem taxa",
+go:"Ir para a loja",
+hid:"Ocultas",
+hr:"não funcionam no seu país",
+ha:"contas",
+hm:"acima do seu limite de risco",
+h0:"Nenhuma oferta está oculta. Confira a região e o tipo antes de comprar.",
+alt:"O protótipo não envia nada.",
+altset:"Alerta definido em",
+toast:"Aqui o cliente iria pelo seu link de comissão para:",
+o:"Revendedor oficial",
+k:"Loja de chaves",
+m:"Vendedor em marketplace",
+GL:"Global",
+EU:"Europa",
+NA:"América do Norte",
+LA:"América Latina",
+AS:"Ásia",
+AF:"África",
+aland:"País",
+alang:"Idioma",
+asort:"Ordenar por",
+aprice:"Preço desejado"},
+7:{
+Key:"Klucz",
+Account:"Konto",
+h1:"Zobacz cenę. Poznaj ryzyko.",
+sub:"Znajdź tanie klucze do gier, które działają w twoim kraju. Otwórz grę, aby zobaczyć ryzyko w każdym sklepie.",
+max:"Maksymalne ryzyko",
+works:"Działa w moim kraju",
+hideacc:"Ukryj konta",
+payl:"Płatność",
+card:"Karta",
+ssave:"Największa oszczędność",
+sprice:"Najniższa cena",
+sname:"Nazwa",
+test:"Prototyp: wszystkie ceny, sklepy i opinie to zmyślone dane testowe.",
+back:"Wróć do wszystkich gier",
+map:"Tanio czy bezpiecznie? Wszystkie klucze na jednej mapie",
+maps:"Im dalej w lewo, tym taniej. Im niżej, tym bezpieczniej.",
+all:"Wszystkie oferty",
+how:"Jak obliczamy ryzyko",
+how1:"Ryzyko to odsetek opinii, które zgłaszają problem: klucz nie działał, został zablokowany albo nigdy nie dotarł. Bierzemy pod uwagę tylko ostatnie 3 miesiące. Przy mniej niż 50 opiniach używamy 12 miesięcy, a starsze nigdy się nie liczą. Na platformach handlowych oceniamy każdego sprzedawcę osobno.",
+how2:"Jeśli sprzedawca ma mało opinii, zbliżamy wynik do 20%, aż będzie ich więcej. Cena się nie liczy. Procent to szacunek do porównywania ofert, a nie dokładna szansa, że ktoś cię oszuka. Najlepszy balans to oszczędność minus dwukrotność ryzyka.",
+hist:"Najniższa cena z ostatnich 12 miesięcy",
+alarm:"Powiadom mnie, gdy cena spadnie",
+set:"Ustaw alert",
+f1:"Reklama i prowizja",
+f1b:"Linki do sklepów są linkami reklamowymi. Dostajemy prowizję, jeśli kupisz. Nie zmienia to ani ryzyka, ani kolejności.",
+f2:"Klucz czy konto?",
+f2b:"Klucz dodaje grę do twojego własnego konta. Kupione konto założył ktoś inny i możesz je stracić.",
+f3:"Co oznacza region?",
+f3b:"Niektóre klucze działają tylko w wybranych krajach. Wybierz swój kraj u góry, a ukryjemy te, których nie możesz użyć.",
+empty:"Brak ofert przy twoich filtrach.",
+from:"Od",
+w3:"ostatnie 3 miesiące",
+w12:"ostatnie 12 miesięcy",
+up:"Ryzyko wzrosło",
+dn:"Ryzyko spadło",
+dh:"Akceptujesz ryzyko?",
+ca:"Około",
+d1:"na 100 opinii zgłasza problemy.",
+d2:"Oszczędzasz",
+d3:"Jeśli coś pójdzie nie tak, możesz stracić",
+d4:"Aktywuj klucz od razu i zachowaj potwierdzenie, aby wykryć problem, póki możesz złożyć reklamację.",
+dy:"Tak, przejdź do sklepu",
+dn2:"Zobacz najbezpieczniejszą ofertę",
+dc:"Anuluj",
+q:"Szukaj gry",
+pop:"Popularne gry",
+found:"Znalezione gry",
+none:"Brak pasujących gier. Spróbuj innej pisowni lub wybierz Wszystkie.",
+any:"Wszystkie",
+risk:"ryzyka",
+g:"Niskie ryzyko",
+y:"Średnie ryzyko",
+r:"Wysokie ryzyko",
+safe:"Najbezpieczniej",
+bal:"Najlepszy balans",
+low:"Najtaniej",
+costs:"Cena w",
+than:"taniej niż w",
+stock:"w magazynie",
+of:"z",
+prob:"opinii zgłasza problemy",
+fee:"opłaty",
+nofee:"Bez opłat",
+go:"Do sklepu",
+hid:"Ukryte",
+hr:"nie działają w twoim kraju",
+ha:"konta",
+hm:"powyżej twojego limitu ryzyka",
+h0:"Żadna oferta nie jest ukryta. Przed zakupem sprawdź region i typ.",
+alt:"Prototyp niczego nie wysyła.",
+altset:"Alert ustawiony na",
+toast:"Tutaj klient przeszedłby przez twój link prowizyjny do:",
+o:"Oficjalny sprzedawca",
+k:"Sklep z kluczami",
+m:"Sprzedawca na platformie handlowej",
+GL:"Global",
+EU:"Europa",
+NA:"Ameryka Północna",
+LA:"Ameryka Łacińska",
+AS:"Azja",
+AF:"Afryka",
+aland:"Kraj",
+alang:"Język",
+asort:"Sortowanie",
+aprice:"Docelowa cena"}};
+for(const i in X)for(const k in X[i])(T[k]??=[])[i]=X[i][k];
+
+Object.assign(T,{
+igdb:['Spildata fra IGDB','Game data from IGDB','Spieldaten von IGDB','Speldata från IGDB','Données de jeux fournies par IGDB','Datos de juegos de IGDB','Dados de jogos da IGDB','Dane o grach z IGDB'],
+adv:["Annonce", "Ad", "Anzeige", "Annons", "Annonce", "Anuncio", "Anúncio", "Reklama"],
+aff:["Provision", "Commission", "Provision", "Provision", "Commission", "Comisión", "Comissão", "Prowizja"],
+spop:["Mest kendte", "Best known", "Bekannteste", "Mest kända", "Les plus connus", "Más conocidos", "Mais conhecidos", "Najbardziej znane"],
+f1b:["Links til butikker er reklamelinks, og vi får provision, hvis du køber. En annonce har betalt for pladsen, men aldrig for risikoen.", "Store links are advertising links, and we earn commission if you buy. An ad has paid for its place, never for its risk score.", "Links zu Shops sind Werbelinks, und wir erhalten Provision, wenn du kaufst. Eine Anzeige hat für den Platz bezahlt, nie für das Risiko.", "Länkar till butiker är reklamlänkar och vi får provision om du köper. En annons har betalat för platsen, aldrig för risken.", "Les liens vers les boutiques sont publicitaires et nous touchons une commission si vous achetez. Une annonce a payé sa place, jamais son niveau de risque.", "Los enlaces a tiendas son publicitarios y recibimos una comisión si compras. Un anuncio ha pagado por su lugar, nunca por su riesgo.", "Os links para lojas são publicitários e ganhamos comissão se você comprar. Um anúncio pagou pelo lugar, nunca pelo risco.", "Linki do sklepów są reklamowe i dostajemy prowizję, jeśli kupisz. Reklama zapłaciła za miejsce, nigdy za poziom ryzyka."],
+w_src:["Hvor kommer tallene fra?", "Where do the figures come from?", "Woher kommen die Zahlen?", "Var kommer siffrorna ifrån?", "D'où viennent les chiffres ?", "¿De dónde salen las cifras?", "De onde vêm os números?", "Skąd pochodzą liczby?"],
+w_srcb:["I demoen er alle tal opdigtede. På den færdige side skal priserne komme fra butikkerne og risikoen fra nye anmeldelser.", "In this demo every figure is invented. On the finished site, prices will come from the stores and risk from recent reviews.", "In dieser Demo sind alle Zahlen erfunden. Auf der fertigen Seite sollen die Preise von den Shops und das Risiko aus aktuellen Bewertungen kommen.", "I demon är alla siffror påhittade. På den färdiga sidan ska priserna komma från butikerna och risken från nya recensioner.", "Dans cette démo, tous les chiffres sont inventés. Sur le site final, les prix viendront des boutiques et le risque des avis récents.", "En esta demo todas las cifras son inventadas. En el sitio final, los precios vendrán de las tiendas y el riesgo de reseñas recientes.", "Nesta demo, todos os números são inventados. No site final, os preços virão das lojas e o risco de avaliações recentes.", "W tej wersji demo wszystkie liczby są zmyślone. Na gotowej stronie ceny będą pochodzić ze sklepów, a ryzyko z nowych opinii."],
+w_mon:["Hvordan tjener siden penge?", "How does the site make money?", "Womit verdient die Seite Geld?", "Hur tjänar sidan pengar?", "Comment le site gagne-t-il de l'argent ?", "¿Cómo gana dinero el sitio?", "Como o site ganha dinheiro?", "Jak strona zarabia?"],
+w_monb:["Det gør den ikke endnu. Planen er provision og annoncer. En annonce står øverst, fordi butikken har betalt, og den er altid mærket. Penge ændrer aldrig risikoen, og butikker uden provision er også med.", "It does not yet. The plan is commission and ads. An ad sits at the top because the store paid, and it is always labelled. Money never changes the risk, and stores that pay no commission are listed too.", "Noch gar nicht. Geplant sind Provisionen und Anzeigen. Eine Anzeige steht oben, weil der Shop bezahlt hat, und ist immer gekennzeichnet. Geld ändert nie das Risiko, und Shops ohne Provision sind auch dabei.", "Det gör den inte än. Planen är provision och annonser. En annons ligger överst för att butiken har betalat, och den är alltid märkt. Pengar ändrar aldrig risken, och butiker utan provision finns också med.", "Pas encore. Le projet : commissions et annonces. Une annonce est en haut parce que la boutique a payé, et elle est toujours signalée. L'argent ne change jamais le risque, et les boutiques sans commission figurent aussi.", "Todavía no lo hace. El plan son comisiones y anuncios. Un anuncio aparece arriba porque la tienda ha pagado, y siempre está marcado. El dinero nunca cambia el riesgo, y también están las tiendas sin comisión.", "Ainda não ganha. O plano são comissões e anúncios. Um anúncio fica no topo porque a loja pagou, e é sempre identificado. O dinheiro nunca muda o risco, e lojas sem comissão também aparecem.", "Na razie nie zarabia. Plan to prowizje i reklamy. Reklama jest na górze, bo sklep zapłacił, i zawsze jest oznaczona. Pieniądze nigdy nie zmieniają ryzyka, a sklepy bez prowizji też są na liście."],
+allg:["Alle genrer", "All genres", "Alle Genres", "Alla genrer", "Tous les genres", "Todos los géneros", "Todos os gêneros", "Wszystkie gatunki"],
+act:["Action", "Action", "Action", "Action", "Action", "Acción", "Ação", "Akcja"],
+rpg:["Rollespil", "Role-playing", "Rollenspiel", "Rollspel", "Jeu de rôle", "Rol", "RPG", "RPG"],
+hor:["Gyser", "Horror", "Horror", "Skräck", "Horreur", "Terror", "Terror", "Horror"],
+sur:["Overlevelse", "Survival", "Survival", "Överlevnad", "Survie", "Supervivencia", "Sobrevivência", "Survival"],
+sho:["Skydespil", "Shooter", "Shooter", "Skjutspel", "Tir", "Disparos", "Tiro", "Strzelanki"],
+spo:["Sport og racing", "Sport and racing", "Sport und Rennen", "Sport och racing", "Sport et course", "Deportes y carreras", "Esportes e corrida", "Sport i wyścigi"],
+sim:["Simulation", "Simulation", "Simulation", "Simulation", "Simulation", "Simulación", "Simulação", "Symulacje"],
+str:["Strategi", "Strategy", "Strategie", "Strategi", "Stratégie", "Estrategia", "Estratégia", "Strategiczne"],
+more:["Vis flere", "Show more", "Mehr anzeigen", "Visa fler", "Afficher plus", "Ver más", "Ver mais", "Pokaż więcej"],
+less:["Vis færre", "Show fewer", "Weniger anzeigen", "Visa färre", "Afficher moins", "Ver menos", "Ver menos", "Pokaż mniej"],
+allr:["Alle lande", "All countries", "Alle Länder", "Alla länder", "Tous les pays", "Todos los países", "Todos os países", "Wszystkie kraje"],
+lock:["Landelåst: tjek, om den virker hos dig", "Region-locked: check that it works for you", "Ländersperre: prüfe, ob er bei dir funktioniert", "Landslåst: kontrollera att den fungerar hos dig", "Bloquée par région : vérifiez qu'elle marche chez vous", "Con bloqueo regional: comprueba que te funciona", "Com bloqueio regional: confira se funciona para você", "Blokada regionalna: sprawdź, czy zadziała u ciebie"],
+vpn:["Du ser nøgler fra alle regioner. En landelåst nøgle kan blive afvist, og det tæller ikke med i risikoen. VPN kan være imod platformens regler og koste dig din konto.", "You are seeing keys from every region. A region-locked key may be refused, and the risk figure does not include that. Using a VPN can break the platform's rules and cost you your account.", "Du siehst Keys aus allen Regionen. Ein Key mit Ländersperre kann abgelehnt werden, das ist im Risiko nicht enthalten. Ein VPN kann gegen die Regeln der Plattform verstoßen und dich dein Konto kosten.", "Du ser nycklar från alla regioner. En landslåst nyckel kan nekas, och det ingår inte i risken. VPN kan strida mot plattformens regler och kosta dig ditt konto.", "Vous voyez les clés de toutes les régions. Une clé bloquée par région peut être refusée, et le risque affiché n'en tient pas compte. Un VPN peut enfreindre les règles de la plateforme et vous coûter votre compte.", "Ves claves de todas las regiones. Una clave con bloqueo regional puede ser rechazada, y el riesgo no lo incluye. Usar una VPN puede ir contra las normas de la plataforma y costarte la cuenta.", "Você vê chaves de todas as regiões. Uma chave com bloqueio regional pode ser recusada, e o risco não inclui isso. Usar VPN pode violar as regras da plataforma e custar a sua conta.", "Widzisz klucze ze wszystkich regionów. Klucz z blokadą regionalną może zostać odrzucony, a ryzyko tego nie uwzględnia. VPN może łamać zasady platformy i kosztować cię konto."],
+w_nav:["Sådan virker det", "How it works", "So funktioniert es", "Så fungerar det", "Comment ça marche", "Cómo funciona", "Como funciona", "Jak to działa"],
+w_sub:["RiskyKeys sælger ikke noget. Vi viser prisen og risikoen, og du vælger selv butikken.", "RiskyKeys does not sell anything. We show the price and the risk, and you choose the store.", "RiskyKeys verkauft nichts. Wir zeigen Preis und Risiko, und du wählst den Shop.", "RiskyKeys säljer ingenting. Vi visar priset och risken, och du väljer butik.", "RiskyKeys ne vend rien. Nous montrons le prix et le risque, et vous choisissez la boutique.", "RiskyKeys no vende nada. Mostramos el precio y el riesgo, y tú eliges la tienda.", "O RiskyKeys não vende nada. Mostramos o preço e o risco, e você escolhe a loja.", "RiskyKeys niczego nie sprzedaje. Pokazujemy cenę i ryzyko, a ty wybierasz sklep."],
+w1:["Vi samler tilbud", "We collect offers", "Wir sammeln Angebote", "Vi samlar erbjudanden", "Nous réunissons les offres", "Reunimos ofertas", "Reunimos ofertas", "Zbieramy oferty"],
+w1b:["Keys og accounts fra mange butikker, sammen med den officielle pris.", "Keys and accounts from many stores, next to the official price.", "Keys und Accounts aus vielen Shops, neben dem offiziellen Preis.", "Nycklar och konton från många butiker, bredvid det officiella priset.", "Clés et comptes de nombreuses boutiques, à côté du prix officiel.", "Claves y cuentas de muchas tiendas, junto al precio oficial.", "Chaves e contas de muitas lojas, ao lado do preço oficial.", "Klucze i konta z wielu sklepów obok oficjalnej ceny."],
+w2:["AI læser nye anmeldelser", "AI reads new reviews", "KI liest neue Bewertungen", "AI läser nya recensioner", "L'IA lit les nouveaux avis", "La IA lee las reseñas nuevas", "A IA lê as avaliações novas", "AI czyta nowe opinie"],
+w2b:["Hvert 30. minut finder den anmeldelser, der handler om rigtige problemer.", "Every 30 minutes it finds the reviews that describe real problems.", "Alle 30 Minuten findet sie die Bewertungen, die echte Probleme beschreiben.", "Var 30:e minut hittar den recensioner som handlar om verkliga problem.", "Toutes les 30 minutes, elle repère les avis qui décrivent de vrais problèmes.", "Cada 30 minutos encuentra las reseñas que describen problemas reales.", "A cada 30 minutos, ela encontra as avaliações que descrevem problemas reais.", "Co 30 minut znajduje opinie, które opisują prawdziwe problemy."],
+hw3:["Risikoen regnes ud", "The risk is worked out", "Das Risiko wird berechnet", "Risken räknas ut", "Le risque est calculé", "Se calcula el riesgo", "O risco é calculado", "Obliczamy ryzyko"],
+w3b:["Vi ser, hvor stor en andel der handler om problemer hos hver sælger. Kun friske anmeldelser tæller.", "We look at the share of problems for each seller. Only recent reviews count.", "Wir sehen uns den Anteil der Probleme bei jedem Verkäufer an. Nur aktuelle Bewertungen zählen.", "Vi ser på andelen problem hos varje säljare. Bara färska recensioner räknas.", "Nous regardons la part de problèmes chez chaque vendeur. Seuls les avis récents comptent.", "Miramos la proporción de problemas de cada vendedor. Solo cuentan las reseñas recientes.", "Olhamos a parcela de problemas de cada vendedor. Só contam avaliações recentes.", "Sprawdzamy odsetek problemów u każdego sprzedawcy. Liczą się tylko świeże opinie."],
+w4:["Du vælger", "You choose", "Du entscheidest", "Du väljer", "Vous choisissez", "Tú eliges", "Você escolhe", "Ty wybierasz"],
+w4b:["Grøn, gul eller rød. Ved mellem og høj risiko spørger vi dig en ekstra gang.", "Green, yellow or red. For medium and high risk we ask you once more.", "Grün, Gelb oder Rot. Bei mittlerem und hohem Risiko fragen wir noch einmal nach.", "Grönt, gult eller rött. Vid medelhög och hög risk frågar vi en extra gång.", "Vert, jaune ou rouge. Pour un risque moyen ou élevé, nous vous demandons confirmation.", "Verde, amarillo o rojo. Si el riesgo es medio o alto, te preguntamos otra vez.", "Verde, amarelo ou vermelho. Com risco médio ou alto, perguntamos mais uma vez.", "Zielony, żółty lub czerwony. Przy średnim i wysokim ryzyku pytamy jeszcze raz."],
+w_plan:["Planlagt, ikke bygget endnu", "Planned, not built yet", "Geplant, noch nicht gebaut", "Planerat, inte byggt än", "Prévu, pas encore construit", "Previsto, aún sin construir", "Planejado, ainda não construído", "W planach, jeszcze nie działa"],
+w_ex:["Eksempel: sådan skal AI'en sortere", "Example: how the AI should sort reviews", "Beispiel: So soll die KI sortieren", "Exempel: så ska AI:n sortera", "Exemple : comment l'IA doit trier", "Ejemplo: así debe clasificar la IA", "Exemplo: como a IA deve classificar", "Przykład: jak AI ma sortować opinie"],
+wa:["Nøglen var allerede brugt, og sælgeren svarer ikke.", "The key was already used and the seller does not reply.", "Der Key war schon benutzt, und der Verkäufer antwortet nicht.", "Nyckeln var redan använd och säljaren svarar inte.", "La clé avait déjà été utilisée et le vendeur ne répond pas.", "La clave ya estaba usada y el vendedor no responde.", "A chave já tinha sido usada e o vendedor não responde.", "Klucz był już użyty, a sprzedawca nie odpowiada."],
+wa2:["Tæller som problem", "Counts as a problem", "Zählt als Problem", "Räknas som problem", "Compte comme un problème", "Cuenta como problema", "Conta como problema", "Liczy się jako problem"],
+wb:["Leveringen tog ti minutter, men nøglen virkede.", "Delivery took ten minutes, but the key worked.", "Die Lieferung dauerte zehn Minuten, aber der Key funktionierte.", "Leveransen tog tio minuter, men nyckeln fungerade.", "La livraison a pris dix minutes, mais la clé a fonctionné.", "La entrega tardó diez minutos, pero la clave funcionó.", "A entrega levou dez minutos, mas a chave funcionou.", "Dostawa trwała dziesięć minut, ale klucz zadziałał."],
+wb2:["Nøglen virkede", "The key worked", "Der Key funktionierte", "Nyckeln fungerade", "La clé a fonctionné", "La clave funcionó", "A chave funcionou", "Klucz zadziałał"],
+wc:["Spillet er kedeligt.", "The game is boring.", "Das Spiel ist langweilig.", "Spelet är tråkigt.", "Le jeu est ennuyeux.", "El juego es aburrido.", "O jogo é chato.", "Gra jest nudna."],
+wc2:["Handler ikke om sælgeren", "Not about the seller", "Betrifft nicht den Verkäufer", "Handlar inte om säljaren", "Ne concerne pas le vendeur", "No trata del vendedor", "Não é sobre o vendedor", "Nie dotyczy sprzedawcy"],
+w_note:["Anmeldelserne er opdigtede. AI kan tage fejl, så man skal altid kunne se tallene bag og melde en fejl.", "These reviews are invented. AI can be wrong, so you should always be able to see the figures behind it and report a mistake.", "Diese Bewertungen sind erfunden. KI kann sich irren, deshalb sollen die Zahlen dahinter immer sichtbar sein und Fehler gemeldet werden können.", "Recensionerna är påhittade. AI kan ha fel, så man ska alltid kunna se siffrorna bakom och rapportera fel.", "Ces avis sont inventés. L'IA peut se tromper : les chiffres doivent toujours être visibles et les erreurs signalables.", "Estas reseñas son inventadas. La IA puede equivocarse, así que siempre se deben poder ver las cifras y avisar de un error.", "Estas avaliações são inventadas. A IA pode errar, por isso deve ser sempre possível ver os números e relatar um erro.", "Te opinie są zmyślone. AI może się mylić, dlatego zawsze powinno być widać liczby i dać się zgłosić błąd."],
+w_safe:["Sådan køber du mere sikkert", "How to buy more safely", "So kaufst du sicherer", "Så köper du säkrare", "Comment acheter plus sûrement", "Cómo comprar con más seguridad", "Como comprar com mais segurança", "Jak kupować bezpieczniej"],
+wk1:["Tjek, at nøglen virker i dit land.", "Check that the key works in your country.", "Prüfe, ob der Key in deinem Land funktioniert.", "Kontrollera att nyckeln fungerar i ditt land.", "Vérifiez que la clé fonctionne dans votre pays.", "Comprueba que la clave funciona en tu país.", "Confira se a chave funciona no seu país.", "Sprawdź, czy klucz działa w twoim kraju."],
+wk2:["Betal med kort eller PayPal, så det er lettere at klage.", "Pay by card or PayPal, so it is easier to complain.", "Zahle mit Karte oder PayPal, dann ist eine Reklamation leichter.", "Betala med kort eller PayPal, så är det lättare att reklamera.", "Payez par carte ou PayPal, il sera plus facile de réclamer.", "Paga con tarjeta o PayPal, así es más fácil reclamar.", "Pague com cartão ou PayPal, assim é mais fácil reclamar.", "Płać kartą lub przez PayPal, wtedy łatwiej o reklamację."],
+wk3:["Indløs nøglen med det samme, og gem kvitteringen.", "Redeem the key straight away and keep the receipt.", "Löse den Key sofort ein und behalte die Quittung.", "Lös in nyckeln direkt och spara kvittot.", "Activez la clé tout de suite et gardez le reçu.", "Activa la clave enseguida y guarda el recibo.", "Ative a chave na hora e guarde o recibo.", "Aktywuj klucz od razu i zachowaj potwierdzenie."],
+wo1:["Regn med, at du kan miste kontoen igen.", "Expect that you may lose the account again.", "Rechne damit, dass du das Konto wieder verlieren kannst.", "Räkna med att du kan förlora kontot igen.", "Attendez-vous à pouvoir perdre le compte.", "Cuenta con que puedes perder la cuenta.", "Saiba que você pode perder a conta.", "Licz się z tym, że możesz stracić konto."],
+wo2:["Gem aldrig dit betalingskort på en købt konto.", "Never save your payment card on a bought account.", "Speichere nie deine Zahlungskarte in einem gekauften Konto.", "Spara aldrig ditt betalkort på ett köpt konto.", "N'enregistrez jamais votre carte sur un compte acheté.", "Nunca guardes tu tarjeta en una cuenta comprada.", "Nunca salve seu cartão em uma conta comprada.", "Nigdy nie zapisuj karty płatniczej na kupionym koncie."],
+wo3:["Brug ikke en adgangskode, du har andre steder.", "Do not use a password you have elsewhere.", "Verwende kein Passwort, das du anderswo nutzt.", "Använd inte ett lösenord som du har på andra ställen.", "N'utilisez pas un mot de passe que vous avez ailleurs.", "No uses una contraseña que tengas en otro sitio.", "Não use uma senha que você tem em outro lugar.", "Nie używaj hasła, które masz gdzie indziej."],
+w_cta:["Se spillene", "See the games", "Zu den Spielen", "Se spelen", "Voir les jeux", "Ver los juegos", "Ver os jogos", "Zobacz gry"],
+keys:["Keys", "Keys", "Keys", "Nycklar", "Clés", "Claves", "Chaves", "Klucze"],
+accs:["Accounts", "Accounts", "Accounts", "Konton", "Comptes", "Cuentas", "Contas", "Konta"],
+map:["Billigt eller sikkert? Alle tilbud på ét kort", "Cheap or safe? Every offer on one map", "Günstig oder sicher? Alle Angebote auf einer Karte", "Billigt eller säkert? Alla erbjudanden på en karta", "Pas cher ou sûr ? Toutes les offres sur une carte", "¿Barato o seguro? Todas las ofertas en un mapa", "Barato ou seguro? Todas as ofertas em um mapa", "Tanio czy bezpiecznie? Wszystkie oferty na jednej mapie"],
+ik:["Spillet lægges på din egen konto. En key er dyrere og kan være låst til bestemte lande.", "The game is added to your own account. A key costs more and may be locked to certain countries.", "Das Spiel kommt auf dein eigenes Konto. Ein Key kostet mehr und kann an bestimmte Länder gebunden sein.", "Spelet läggs till på ditt eget konto. En nyckel är dyrare och kan vara låst till vissa länder.", "Le jeu est ajouté à votre propre compte. Une clé coûte plus cher et peut être limitée à certains pays.", "El juego se añade a tu propia cuenta. Una clave cuesta más y puede estar limitada a ciertos países.", "O jogo é adicionado à sua própria conta. Uma chave custa mais e pode ser limitada a certos países.", "Gra trafia na twoje własne konto. Klucz jest droższy i może działać tylko w wybranych krajach."],
+ia:["Du får adgang til en konto, hvor spillet allerede ligger. Det er billigere og ofte uden landelås, men den første ejer kan tage kontoen tilbage, og platformen kan lukke den. De store platforme tillader normalt ikke salg af konti.", "You get access to an account that already has the game. It is cheaper and often has no country lock, but the first owner can take the account back and the platform can close it. The big platforms normally do not allow accounts to be sold.", "Du bekommst Zugang zu einem Konto, auf dem das Spiel schon liegt. Das ist günstiger und oft ohne Ländersperre, aber der erste Besitzer kann das Konto zurückholen und die Plattform kann es sperren. Die großen Plattformen erlauben den Verkauf von Konten normalerweise nicht.", "Du får tillgång till ett konto där spelet redan finns. Det är billigare och ofta utan landslås, men den första ägaren kan ta tillbaka kontot och plattformen kan stänga det. De stora plattformarna tillåter normalt inte att konton säljs.", "Vous obtenez l'accès à un compte qui contient déjà le jeu. C'est moins cher et souvent sans blocage par pays, mais le premier propriétaire peut récupérer le compte et la plateforme peut le fermer. Les grandes plateformes n'autorisent normalement pas la vente de comptes.", "Obtienes acceso a una cuenta que ya tiene el juego. Es más barato y a menudo no tiene bloqueo por país, pero el primer dueño puede recuperar la cuenta y la plataforma puede cerrarla. Las grandes plataformas normalmente no permiten vender cuentas.", "Você recebe acesso a uma conta que já tem o jogo. É mais barato e muitas vezes sem bloqueio por país, mas o primeiro dono pode recuperar a conta e a plataforma pode encerrá-la. As grandes plataformas normalmente não permitem a venda de contas.", "Dostajesz dostęp do konta, na którym gra już jest. To tańsze i często bez blokady krajowej, ale pierwszy właściciel może odzyskać konto, a platforma może je zamknąć. Duże platformy zwykle nie pozwalają na sprzedaż kont."],
+offh:["Officielle priser", "Official prices", "Offizielle Preise", "Officiella priser", "Prix officiels", "Precios oficiales", "Preços oficiais", "Oficjalne ceny"],
+sold:["Ingen nøgler til salg lige nu. Du kan stadig købe spillet officielt.", "No keys for sale right now. You can still buy the game officially.", "Derzeit keine Keys im Angebot. Du kannst das Spiel weiterhin offiziell kaufen.", "Inga nycklar till salu just nu. Du kan fortfarande köpa spelet officiellt.", "Aucune clé en vente pour le moment. Vous pouvez toujours acheter le jeu officiellement.", "No hay claves a la venta ahora mismo. Aún puedes comprar el juego en tiendas oficiales.", "Nenhuma chave à venda no momento. Você ainda pode comprar o jogo oficialmente.", "Obecnie nie ma kluczy w sprzedaży. Nadal możesz kupić grę oficjalnie."],
+only:["Kun officielt", "Official only", "Nur offiziell", "Endast officiellt", "Officiel uniquement", "Solo oficial", "Só oficial", "Tylko oficjalnie"]});
+Object.assign(T,{
+demo:["Demo: alle priser, butikker og anmeldelser er opdigtede. Brug dem ikke til at købe efter.", "Demo: all prices, stores and reviews are invented. Do not use them to buy anything.", "Demo: Alle Preise, Shops und Bewertungen sind erfunden. Bitte nicht danach kaufen.", "Demo: alla priser, butiker och recensioner är påhittade. Använd dem inte som köpråd.", "Démo : tous les prix, boutiques et avis sont inventés. Ne vous en servez pas pour acheter.", "Demo: todos los precios, tiendas y reseñas son inventados. No los uses para comprar.", "Demo: todos os preços, lojas e avaliações são inventados. Não os use para comprar.", "Demo: wszystkie ceny, sklepy i opinie są zmyślone. Nie kieruj się nimi przy zakupach."],
+toast:["Demo: butikken findes ikke, så her stopper turen.", "Demo: this store does not exist, so the trip ends here.", "Demo: Diesen Shop gibt es nicht, hier ist Schluss.", "Demo: butiken finns inte, så här tar det slut.", "Démo : cette boutique n'existe pas, le parcours s'arrête ici.", "Demo: esta tienda no existe, así que el recorrido termina aquí.", "Demo: esta loja não existe, então o caminho termina aqui.", "Demo: ten sklep nie istnieje, więc tu kończy się droga."],
+f1:["Om RiskyKeys", "About RiskyKeys", "Über RiskyKeys", "Om RiskyKeys", "À propos de RiskyKeys", "Sobre RiskyKeys", "Sobre o RiskyKeys", "O RiskyKeys"],
+f1b:["RiskyKeys bliver lavet af en gamer, der selv er blevet snydt. Siden er under udvikling og tjener ingen penge.", "RiskyKeys is being made by a gamer who has been scammed himself. The site is in development and earns no money.", "RiskyKeys wird von einem Gamer entwickelt, der selbst betrogen wurde. Die Seite ist in Arbeit und verdient kein Geld.", "RiskyKeys görs av en gamer som själv har blivit lurad. Sidan är under utveckling och tjänar inga pengar.", "RiskyKeys est créé par un joueur qui s'est lui-même fait arnaquer. Le site est en développement et ne rapporte rien.", "RiskyKeys lo crea un jugador al que también estafaron. El sitio está en desarrollo y no gana dinero.", "O RiskyKeys é feito por um gamer que também já caiu em um golpe. O site está em desenvolvimento e não gera receita.", "RiskyKeys tworzy gracz, który sam padł ofiarą oszustwa. Strona jest w budowie i nie zarabia."]});
+T.offh=T.offh.map(x=>x+' (test)');
+const LO=['da-DK','en-GB','de-DE','sv-SE','fr-FR','es-ES','pt-BR','pl-PL'];
+// land: valuta, testkurs mod 1 kr., nøgleregion, sprog
+const C={DK:['DKK',1,'EU',0],SE:['SEK',1.47,'EU',3],NO:['NOK',1.57,'EU',1],FI:['EUR',.134,'EU',1],DE:['EUR',.134,'EU',2],AT:['EUR',.134,'EU',2],CH:['CHF',.125,'EU',2],NL:['EUR',.134,'EU',1],BE:['EUR',.134,'EU',4],FR:['EUR',.134,'EU',4],ES:['EUR',.134,'EU',5],PT:['EUR',.134,'EU',6],IT:['EUR',.134,'EU',1],IE:['EUR',.134,'EU',1],GB:['GBP',.116,'EU',1],PL:['PLN',.57,'EU',7],CZ:['CZK',3.3,'EU',1],GR:['EUR',.134,'EU',1],
+US:['USD',.155,'NA',1],CA:['CAD',.213,'NA',1],
+MX:['MXN',2.9,'LA',5],BR:['BRL',.84,'LA',6],AR:['USD',.155,'LA',5],CL:['CLP',145,'LA',5],CO:['COP',620,'LA',5],
+JP:['JPY',23,'AS',1],KR:['KRW',215,'AS',1],IN:['INR',13.2,'AS',1],ID:['IDR',2500,'AS',1],MY:['MYR',.65,'AS',1],PH:['PHP',8.8,'AS',1],SG:['SGD',.2,'AS',1],
+ZA:['ZAR',2.8,'AF',1],EG:['EGP',7.5,'AF',1],MA:['MAD',1.43,'AF',4],NG:['NGN',230,'AF',1],KE:['KES',20,'AF',1]};
+let st={q:'',plat:'*',dp:'',dk:true,all:false,kind:'Key',max:40,pay:'kort',sort:'pop',land:'DK',lang:0,alarms:{},gen:'*',pg:16,more:{},tab:'g'};
+try{Object.assign(st,JSON.parse(localStorage.nk3||'{}'))}catch{}
+// Første besøg: engelsk, og landet gættes ud fra browserens tidszone. Eget valg gælder altid bagefter.
+if(!st.own&&!st.picked){st.lang=1;st.all=false;
+  const Z={DK:'Copenhagen',SE:'Stockholm',NO:'Oslo',FI:'Helsinki',DE:'Berlin Busingen',AT:'Vienna',CH:'Zurich',NL:'Amsterdam',BE:'Brussels',FR:'Paris',ES:'Madrid Canary Ceuta',PT:'Lisbon Madeira Azores',IT:'Rome',IE:'Dublin',GB:'London Belfast',PL:'Warsaw',CZ:'Prague',GR:'Athens',US:'New_York Chicago Denver Los_Angeles Phoenix Detroit Anchorage Honolulu Boise',CA:'Toronto Vancouver Edmonton Winnipeg Halifax Regina St_Johns',MX:'Mexico_City Monterrey Tijuana Cancun Merida',BR:'Sao_Paulo Fortaleza Bahia Manaus Recife Belem',AR:'Buenos_Aires Cordoba',CL:'Santiago',CO:'Bogota',JP:'Tokyo',KR:'Seoul',IN:'Kolkata Calcutta',ID:'Jakarta Makassar Jayapura Pontianak',MY:'Kuala_Lumpur Kuching',PH:'Manila',SG:'Singapore',ZA:'Johannesburg',EG:'Cairo',MA:'Casablanca',NG:'Lagos',KE:'Nairobi'};
+  let z='';try{z=Intl.DateTimeFormat().resolvedOptions().timeZone.split('/').pop()}catch{}
+  const c=Object.keys(Z).find(k=>Z[k].split(' ').includes(z));if(c)st.land=c;else{st.land='US';st.all=true}}
+const t=k=>T[k][st.lang],num=n=>n.toLocaleString(LO[st.lang]),cv=n=>n*C[st.land][1];
+const kr=n=>{const c=C[st.land][0],f=C[st.land][1]>=1?0:2;return cv(n).toLocaleString(LO[st.lang],{style:'currency',currency:c,minimumFractionDigits:f,maximumFractionDigits:f})};
+const co=()=>st.lang==4?' :':':';
+const covTag=()=>'';
+const pc=n=>(n/100).toLocaleString(LO[st.lang],{style:'percent'});
+// navn, platforme (P=PC, S=PlayStation, X=Xbox, N=Switch), officiel testpris, genre
+const MORE=[["Grand Theft Auto V", "PSX", 299, "act"],
+["The Witcher 3: Wild Hunt", "PSXN", 225, "rpg"],
+["Dark Souls III", "PSX", 449, "rpg"],
+["Sekiro: Shadows Die Twice", "PSX", 449, "act"],
+["Monster Hunter Wilds", "PSX", 525, "act"],
+["God of War Ragnarök", "PS", 449, "act"],
+["Ghost of Tsushima", "PS", 449, "act"],
+["Marvel's Spider-Man 2", "PS", 449, "act"],
+["The Last of Us Part I", "PS", 449, "act"],
+["Hollow Knight: Silksong", "PSXN", 149, "act"],
+["Hades II", "PSXN", 225, "act"],
+["Cuphead", "PSXN", 149, "act"],
+["It Takes Two", "PSXN", 299, "act"],
+["Split Fiction", "PSX", 375, "act"],
+["Resident Evil 4", "PSX", 299, "hor"],
+["Resident Evil Village", "PSX", 299, "hor"],
+["Dead by Daylight", "PSXN", 149, "hor"],
+["Phasmophobia", "PSX", 149, "hor"],
+["Lethal Company", "P", 75, "hor"],
+["Sons of the Forest", "P", 225, "sur"],
+["The Forest", "PS", 149, "sur"],
+["Rust", "P", 299, "sur"],
+["ARK: Survival Ascended", "PSX", 335, "sur"],
+["Valheim", "PSX", 149, "sur"],
+["Palworld", "PSX", 225, "sur"],
+["Subnautica", "PSXN", 225, "sur"],
+["Terraria", "PSXN", 75, "sur"],
+["No Man's Sky", "PSXN", 449, "sur"],
+["7 Days to Die", "PSX", 335, "sur"],
+["DayZ", "PSX", 375, "sur"],
+["Call of Duty: Black Ops 6", "PSX", 525, "sho"],
+["Battlefield 6", "PSX", 525, "sho"],
+["DOOM Eternal", "PSXN", 299, "sho"],
+["Rainbow Six Siege", "PSX", 149, "sho"],
+["Borderlands 3", "PSXN", 449, "sho"],
+["Borderlands 4", "PSX", 525, "sho"],
+["Ready or Not", "PSX", 375, "sho"],
+["Left 4 Dead 2", "P", 75, "sho"],
+["Hell Let Loose", "PSX", 375, "sho"],
+["Forza Horizon 5", "PSX", 449, "spo"],
+["F1 25", "PSX", 525, "spo"],
+["NBA 2K26", "PSXN", 525, "spo"],
+["Football Manager 26", "P", 449, "spo"],
+["Assetto Corsa Competizione", "PSX", 299, "spo"],
+["BeamNG.drive", "PS", 185, "sim"],
+["Euro Truck Simulator 2", "P", 149, "sim"],
+["Microsoft Flight Simulator 2024", "PSX", 525, "sim"],
+["PowerWash Simulator", "PSXN", 185, "sim"],
+["Planet Zoo", "PSX", 335, "sim"],
+["Satisfactory", "PSX", 299, "sim"],
+["Factorio", "PN", 240, "str"],
+["Shapez 2", "P", 185, "str"],
+["Age of Empires IV", "PX", 449, "str"],
+["Crusader Kings III", "PSX", 375, "str"],
+["Hearts of Iron IV", "P", 299, "str"],
+["Total War: Warhammer III", "P", 449, "str"],
+["XCOM 2", "PSXN", 375, "str"],
+["RimWorld", "PSX", 260, "str"],
+["Frostpunk 2", "PSX", 335, "str"],
+["Skyrim Special Edition", "PSXN", 299, "rpg"],
+["Fallout 4", "PSX", 149, "rpg"],
+["Starfield", "PSX", 525, "rpg"],
+["Diablo IV", "PSX", 375, "rpg"],
+["Kingdom Come: Deliverance II", "PSX", 449, "rpg"],
+["Final Fantasy VII Rebirth", "PSX", 525, "rpg"],
+["Clair Obscur: Expedition 33", "PSX", 375, "rpg"],
+["Persona 5 Royal", "PSXN", 449, "rpg"]];
+const PL={P:'PC',S:'PlayStation',X:'Xbox',N:'Switch'},hue=n=>[...n].reduce((h,c)=>(h*31+c.charCodeAt(0))%360,7);
+const G=[['Elden Ring',['PC','PlayStation','Xbox'],449,'#8a5a12','#d9a441','rpg'],['Cyberpunk 2077',['PC','PlayStation','Xbox'],449,'#0b6f7d','#f0dc2e','rpg'],['Minecraft',['PC','PlayStation','Xbox','Switch'],225,'#3f6d2a','#8a5b38','sur'],['Farming Simulator 25',['PC','PlayStation','Xbox'],375,'#2f6b46','#e6b53a','sim'],['Baldur\'s Gate 3',['PC','PlayStation','Xbox'],449,'#6d1f33','#d96a4a','rpg'],['Red Dead Redemption 2',['PC','PlayStation','Xbox'],449,'#a61b17','#f08a3c','act'],['EA Sports FC 26',['PC','PlayStation','Xbox','Switch'],525,'#1147a8','#35c0c9','spo'],['Stardew Valley',['PC','PlayStation','Xbox','Switch'],105,'#2a5da8','#f2a65a','sim'],['Hogwarts Legacy',['PC','PlayStation','Xbox','Switch'],449,'#33305e','#c79a4b','rpg'],['Civilization VII',['PC','PlayStation','Xbox','Switch'],525,'#1d5a72','#e0b25c','str'],['Helldivers 2',['PC','PlayStation','Xbox'],299,'#3a3f45','#f2d13d','sho'],['Cities: Skylines II',['PC'],375,'#2c6fa3','#f4a08a','sim']]
+.concat(MORE.map(([n,p,l,g])=>[n,[...p].map(x=>PL[x]),l,`hsl(${hue(n)} 48% 27%)`,`hsl(${(hue(n)+150)%360} 72% 64%)`,g]))
+.map(([name,plats,list,a,b,gen])=>({name,plats,list,a,b,gen,e:.42+(hue(name+'%')%88)/100,id:'spil-'+name.toLowerCase().replace(/['’]/g,'').replace(/ö/g,'o').replace(/[^a-z0-9]+/g,'-')}));
+const OFF={PC:'Steam',PlayStation:'PlayStation Store',Xbox:'Microsoft Store',Switch:'Nintendo eShop'};
+const SOLD=['Minecraft'],URL_={Steam:'https://store.steampowered.com/','PlayStation Store':'https://store.playstation.com/','Microsoft Store':'https://www.xbox.com/games','Nintendo eShop':'https://www.nintendo.com/'};
+const shop=(g,p)=>g.name=='Minecraft'&&p=='PC'?'Microsoft Store':OFF[p];
+// navn, type, [anmeldelser, problemer] seneste 3 mdr., samme for 12 mdr., gebyr {betaling:[procent, fast]}, prisniveau mod officiel pris
+const score=(a,b)=>{const R=([v,x])=>Math.round(100*(x+40*.2)/(v+40)),new3=a[0]>=50,[rev,bad]=new3?a:b,d=new3?R(a)-R(b):0;return{rev,bad,risk:R([rev,bad]),win:new3?'w3':'w12',tr:d>1?'up':d<-1?'dn':''}};
+const S=[['Spilhjørnet','o',[4210,71],[18420,310],{kort:[0,0],paypal:[0,0]},.88],['Nordspil','o',[2080,60],[9260,285],{kort:[0,0],paypal:[2,0]},.83],['KeyKiosken','k',[7600,390],[31200,1790],{kort:[2,0],paypal:[5,2]},.71],['Pixelbod','k',[2900,330],[12900,1105],{kort:[3,1],paypal:[6,2]},.66],['Nøglebørsen, kv_games','m',[1350,128],[5400,640],{kort:[5,2],paypal:[9,3]},.6],['Nøglebørsen, turbokeys','m',[210,44],[860,152],{kort:[5,2],paypal:[9,3]},.52],['LootLageret, bytefox','m',[310,70],[1240,292],{kort:[7,3],paypal:[11,4]},.48],['LootLageret, keyz4u','m',[21,9],[95,34],{kort:[7,3],paypal:[11,4]},.41],
+['Spilsmeden','o',[1530,42],[6100,190],{kort:[0,0],paypal:[0,0]},0.86],
+['Månebod','o',[890,30],[3700,120],{kort:[0,0],paypal:[0,0]},0.8],
+['Kometkeys','k',[5200,310],[21400,1240],{kort:[3,1],paypal:[6,2]},0.69],
+['Pixelhavnen','k',[1900,150],[8100,560],{kort:[3,1],paypal:[6,2]},0.64],
+['Nøglekassen','k',[740,88],[3100,330],{kort:[3,1],paypal:[6,2]},0.61],
+['Galaksekiosken','k',[2600,176],[9800,720],{kort:[3,1],paypal:[6,2]},0.67],
+['Nøglebørsen, nordlys88','m',[980,74],[3900,300],{kort:[5,2],paypal:[9,3]},0.63],
+['Nøglebørsen, mikkel_k','m',[420,57],[1700,240],{kort:[5,2],paypal:[9,3]},0.57],
+['Nøglebørsen, cdkong','m',[150,29],[640,115],{kort:[5,2],paypal:[9,3]},0.54],
+['LootLageret, snowy','m',[620,92],[2300,310],{kort:[7,3],paypal:[11,4]},0.53],
+['LootLageret, drkeys','m',[260,68],[1050,250],{kort:[7,3],paypal:[11,4]},0.46],
+['LootLageret, panda77','m',[34,8],[140,36],{kort:[7,3],paypal:[11,4]},0.44],
+['Stjernetorvet, vega','m',[1700,118],[6900,470],{kort:[5,2],paypal:[9,3]},0.62],
+['Stjernetorvet, orion5','m',[510,71],[2200,300],{kort:[5,2],paypal:[9,3]},0.55],
+['Stjernetorvet, lyra_shop','m',[230,52],[880,170],{kort:[5,2],paypal:[9,3]},0.5],
+['Stjernetorvet, kometkurt','m',[88,27],[360,96],{kort:[5,2],paypal:[9,3]},0.43]]
+.map(([n,ty,a,b,fee,lv])=>({n,ty,fee,lv,aff:ty=='k'||/^(Nordspil|Nøglebørsen)/.test(n),...score(a,b)}));
+const AC=[[2,[900,118],[3600,500],.36],[4,[640,110],[2500,430],.3],[5,[160,41],[610,150],.26],[6,[220,70],[900,270],.24],[7,[18,7],[80,33],.2],[10,[610,52],[2400,210],.38],[13,[340,41],[1300,160],.34],[14,[290,38],[1100,150],.31],[17,[190,34],[720,130],.27],[18,[120,33],[480,125],.22],[20,[450,58],[1800,240],.32],[21,[210,40],[800,150],.28],[23,[60,21],[240,78],.21]].map(([i,a,b,lv])=>({...S[i],...score(a,b),lv}));
+const open=()=>st.all||!st.dk,locked=o=>open()&&o.reg!='GL'&&(st.all||o.reg!=C[st.land][2]),lockTag=o=>locked(o)?`<span class="lk">${t('lock')}</span>`:'';
+const CAP=4;
+const lev=r=>r<10?'g':r<20?'y':'r';
+const rnd=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return()=>{h=Math.imul(h^h>>>15,2246822507)+0x9e3779b9|0;return((h^h>>>13)>>>0)/4294967296}};
+const cache={};
+const raw=(g,p)=>SOLD.includes(g.name)?[]:cache[g.id+p]??=(()=>{const r=rnd(g.id+p),o=[];const push=(x,kind,reg,m)=>o.push({...x,kind,reg,price:Math.round(g.list*x.lv**g.e*m*(.94+r()*.13)),stock:x.ty=='m'?1+Math.floor(r()*40):40+Math.floor(r()*400)});
+  S.forEach((x,i)=>{push(x,'Key',i<3||i==4||r()<.6?'GL':'EU',1);if(x.ty=='m'&&(i<8||r()<.5))push(x,'Key',['NA','AS','LA','AF'][i%4],.78)});AC.forEach(x=>push(x,'Account','GL',1));return o})();
+function offers(g,p,mx=st.max,kind=st.kind){const hid={reg:0,max:0},show=raw(g,p).filter(o=>o.kind==kind).map(o=>{const[a,b]=o.fee[st.pay],f=Math.round(o.price*a/100+b),sum=o.price+f;return{...o,f,sum,save:Math.round(100*(1-sum/g.list))}}).filter(o=>{
+  const b=!open()&&!['GL',C[st.land][2]].includes(o.reg)?'reg':o.risk>mx?'max':'';if(b)hid[b]++;return!b}).sort((a,b)=>a.sum-b.sum||a.risk-b.risk);
+  const by=f=>[...show].sort((a,b)=>f(b)-f(a))[0];
+  return{show,hid,low:show[0],safe:by(o=>-o.risk+o.save/1000),bal:by(o=>o.save-2*o.risk)}}
+// Omslag fra IGDB (image_id). Mangler et billede, vises planeten.
+const IMG={"Grand Theft Auto V":"co2lbd","Elden Ring":"co4jni","Minecraft":"co8fu7","EA Sports FC 26":"coa5wx","Cyberpunk 2077":"coaih8","Red Dead Redemption 2":"co1q1f","Baldur's Gate 3":"co670h","Call of Duty: Black Ops 6":"co8zis","Helldivers 2":"coabbf","The Witcher 3: Wild Hunt":"coaarl","Battlefield 6":"coa5zt","Hollow Knight: Silksong":"cobebu","Forza Horizon 5":"co3ofx","Stardew Valley":"coa93h","Rust":"coajjj","Hogwarts Legacy":"coaav6","Farming Simulator 25":"co8fpu","Civilization VII":"co8po2","Cities: Skylines II":"coaasz","Dark Souls III":"cob9ed","Sekiro: Shadows Die Twice":"co2a23","Monster Hunter Wilds":"co904o","God of War Ragnarök":"coba3d","Ghost of Tsushima":"co2crj","Marvel's Spider-Man 2":"cobg1k","The Last of Us Part I":"coa1gq","Hades II":"coaknx","Cuphead":"co62ao","It Takes Two":"cob22v","Split Fiction":"co95gf","Resident Evil 4":"co6bo0","Resident Evil Village":"coab9q","Phasmophobia":"coamcz","Lethal Company":"co5ive","Sons of the Forest":"cobyfc","ARK: Survival Ascended":"co7ace","Valheim":"cocygu","Palworld":"co7n02","Subnautica":"coa938","Terraria":"coaamg","No Man's Sky":"cocnm2","7 Days to Die":"coaaqz","DayZ":"coaaqs","DOOM Eternal":"co3p5n","Rainbow Six Siege":"cocsnm","Borderlands 3":"co20r3","Borderlands 4":"co9zuq","Ready or Not":"cocld8","Left 4 Dead 2":"co1y2f","Hell Let Loose":"coc4gc","F1 25":"co9mk6","NBA 2K26":"coa3pk","Football Manager 26":"coah0w","Assetto Corsa Competizione":"co790f","BeamNG.drive":"co1sym","Euro Truck Simulator 2":"co7et5","Microsoft Flight Simulator 2024":"co91qm","PowerWash Simulator":"co7gek","Planet Zoo":"co8zii","Satisfactory":"co8tfy","Factorio":"co1tfy","Age of Empires IV":"co39tg","Crusader Kings III":"cocleh","Hearts of Iron IV":"coaaql","Total War: Warhammer III":"coaecf","XCOM 2":"co1mvj","RimWorld":"coaaqj","Frostpunk 2":"co8yrc","Skyrim Special Edition":"co1vco","Fallout 4":"co1yc6","Starfield":"co39vv","Diablo IV":"co69sm","Kingdom Come: Deliverance II":"co8qmv","Final Fantasy VII Rebirth":"cob9k6","Clair Obscur: Expedition 33":"co9gam","Persona 5 Royal":"coclf1"},igu=(i,z)=>`https://images.igdb.com/igdb/image/upload/t_${z}/${i}.jpg`;
+const cover=g=>{const i=IMG[g.name];return i?`<div class="gcov"><img src="${igu(i,'cover_small')}" alt="" referrerpolicy="no-referrer" loading="lazy"><img src="${igu(i,'cover_big_2x')}" alt="" referrerpolicy="no-referrer" loading="lazy" onload="this.parentNode.classList.add('cvin')" onerror="this.parentNode.remove()"></div>`:''};
+const art=g=>{const r=rnd('p'+g.id),x=160+r()*45,y=48+r()*22,q=26+r()*16,ring=r()<.5,tilt=-28+r()*20,st=Array.from({length:26},()=>`<circle cx="${(r()*300).toFixed()}" cy="${(r()*110).toFixed()}" r="${(.5+r()*.9).toFixed(1)}"/>`).join(''),ell=d=>`<path d="${d}" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="3"/>`,R=q*1.75,h=q*.42;
+  return`<div class="art" style="background:linear-gradient(160deg,#0a0820,${g.a})"><svg viewBox="0 0 300 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="#fff" opacity=".85">${st}</g><g transform="translate(${x.toFixed()} ${y.toFixed()}) rotate(${tilt.toFixed()})">${ring?ell(`M${-R} 0A${R} ${h} 0 0 1 ${R} 0`):''}<circle r="${q}" fill="${g.b}"/><path d="M0 ${-q}A${q} ${q} 0 0 1 0 ${q}A${q*1.5} ${q*1.5} 0 0 0 0 ${-q}Z" fill="#0a0820" opacity=".45"/>${ring?ell(`M${-R} 0A${R} ${h} 0 0 0 ${R} 0`):''}</g><path d="M0 118Q80 88 160 108T300 96V150H0Z" fill="${g.a}"/><path d="M0 118Q80 88 160 108T300 96V150H0Z" fill="#fff" opacity=".12"/><path d="M0 134Q90 104 180 124T300 116V150H0Z" fill="#0a0820" opacity=".72"/></svg>${cover(g)}<span>${g.name}</span></div>`};
+const tabs=(el,a,cur,fn)=>{el.innerHTML=a.map(x=>`<button aria-pressed="${x==cur}">${x=='*'?t('any'):x}</button>`).join('');[...el.children].forEach((b,i)=>b.onclick=()=>fn(a[i]))};
+const isHow=()=>location.hash=='#how-it-works';
+const cur=()=>G.find(g=>'#'+g.id==location.hash);
+const TOP=['Grand Theft Auto V','Elden Ring','Minecraft','EA Sports FC 26','Cyberpunk 2077','Red Dead Redemption 2',"Baldur's Gate 3",'Call of Duty: Black Ops 6','Helldivers 2','The Witcher 3: Wild Hunt','Battlefield 6','Hollow Knight: Silksong','Forza Horizon 5','Stardew Valley','Rust','Hogwarts Legacy'],rank=g=>{const i=TOP.indexOf(g.name);return i<0?99:i};
+let D=null;
+function draw(){
+  try{const{q,dp,pg,more,...k}=st;localStorage.nk3=JSON.stringify(k)}catch{}
+  document.documentElement.lang=LO[st.lang].slice(0,2);
+  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));$('q').placeholder=t('q');
+  const dn=new Intl.DisplayNames(LO[st.lang],{type:'region'});$('land').innerHTML=`<option value="*">${t('allr')}</option>`+['EU','NA','LA','AS','AF'].map(z=>`<optgroup label="${t(z)}">${Object.keys(C).filter(c=>C[c][2]==z).map(c=>[c,dn.of(c)]).sort((a,b)=>a[1].localeCompare(b[1],LO[st.lang])).map(([c,n])=>`<option value="${c}">${n}</option>`).join('')}</optgroup>`).join('');
+  for(const[i,k]of[['land','aland'],['lang','alang'],['sort','asort'],['al','aprice'],['q','q'],['map','map'],['hist','hist']])$(i).setAttribute('aria-label',t(k));
+  for(const k of['dk'])$(k).checked=st[k];for(const k of['pay','sort','land','lang','max'])$(k).value=st[k];if(st.all)$('land').value='*';$('dk').closest('label').hidden=st.all;$('mv').textContent=pc(st.max);if($('q').value!=st.q)$('q').value=st.q;
+  const g=cur(),how=isHow();$('howto').hidden=!how;$('filters').hidden=how;$('hero').hidden=$('list').hidden=!!g||how;$('detail').hidden=!g;
+  if(!g){
+    tabs($('plats'),['*','PC','PlayStation','Xbox','Switch'],st.plat,x=>{st.plat=x;st.pg=16;draw()});
+    $('gen').innerHTML=[['*','allg'],...['act','rpg','sho','spo','str','sim','sur','hor'].map(k=>[k,k])].map(([v,k])=>`<option value="${v}">${t(k)}</option>`).join('');$('gen').value=st.gen;
+    const nq=x=>x.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,''),Q=nq(st.q);
+    const l=G.filter(g=>(st.gen=='*'||g.gen==st.gen)&&nq(g.name).includes(Q)&&(st.plat=='*'||g.plats.includes(st.plat))).map(g=>{const p=st.plat=='*'?g.plats[0]:st.plat,x=offers(g,p,100,'Key');return{g,p,o:x.low}});
+    l.sort((a,b)=>st.sort=='pop'?rank(a.g)-rank(b.g):st.sort=='price'?(a.o?.sum??a.g.list)-(b.o?.sum??b.g.list):st.sort=='name'?a.g.name.localeCompare(b.g.name):(b.o?.save??0)-(a.o?.save??0));
+    $('mg').hidden=l.length<=st.pg;$('mg').textContent=`${t('more')} (${l.length-st.pg})`;
+    $('lh').textContent=st.q.trim()||st.gen!='*'?t('found')+co()+' '+l.length:t('pop');
+    $('grid').innerHTML=l.slice(0,st.pg).map(({g,p,o})=>`<a class="game" href="#${g.id}">${art(g)}${o?`<div class="pr"><b><small>${t('from')}</small> ${kr(o.sum)}</b><span class="small">${shop(g,p)} <s>${kr(g.list)}</s></span></div><div class="ch"><span class="chip save">-${pc(o.save)}</span></div>`:`<div class="pr"><b>${kr(g.list)}</b><span class="small">${shop(g,p)}</span></div><div class="ch"><span class="chip none">${t('only')}</span></div>`}</a>`).join('')||`<p>${t('none')}</p>`;
+    return}
+  if(!g.plats.includes(st.dp))st.dp=g.plats.includes(st.plat)?st.plat:g.plats[0];
+  const x=D=offers(g,st.dp),off=shop(g,st.dp);
+  $('dart').innerHTML=art(g);$('dt').textContent=g.name;$('off').innerHTML=`${t('costs')} ${off}${co()} <strong>${kr(g.list)}</strong>`;
+  tabs($('dp'),g.plats,st.dp,x=>{st.dp=x;draw()});
+  $('ofl').innerHTML=g.plats.map(p=>`<a href="${URL_[shop(g,p)]}" target="_blank" rel="noopener"><span class="small">${p}, ${shop(g,p)}</span><b>${kr(g.list)}</b></a>`).join('');
+  const any=raw(g,st.dp).length>0;$('sold').hidden=any;$('keys').hidden=$('off').hidden=!any;$('res').hidden=!x.low;$('nores').hidden=!!x.low;if(!any)return;
+  const lowest=k=>offers(g,st.dp,100,k).low;
+  $('kind').innerHTML=[['Key','keys'],['Account','accs']].map(([k,l])=>`<button aria-pressed="${st.kind==k}">${t(l)}<small>${lowest(k)?t('from')+' '+kr(lowest(k).sum):''}</small></button>`).join('');[...$('kind').children].forEach((b,i)=>b.onclick=()=>{st.kind=['Key','Account'][i];draw();$('kind').children[i].focus({preventScroll:true})});
+  $('vpn').hidden=!open()||st.kind!='Key';$('ki').textContent=t(st.kind=='Key'?'ik':'ia');
+  if(!x.low)return;
+  const P=[];for(const k of['safe','bal','low']){const h=P.find(p=>p.o==x[k]);h?h.k.push(k):P.push({k:[k],o:x[k]})}D.P=P;
+  // annonce: betalt plads, altid mærket, aldrig høj risiko
+  const ads=x.show.filter(o=>o.aff&&o.risk<20),ad=ads[hue(g.id+st.dp+st.kind)%ads.length];
+  $('ad').innerHTML=ad?`<div class="adc ${lev(ad.risk)}"><div><span class="tag">${t('adv')}</span><strong>${ad.n}</strong><span class="small">${t(ad.kind)}, ${t(ad.reg)}</span>${lockTag(ad)}</div><div class="sum">${kr(ad.sum)}<small>${pc(ad.save)} ${t('than')} ${off}</small></div><div class="rq"><b>${t(lev(ad.risk))}${co()} ${pc(ad.risk)}</b><div class="tr"><i style="width:${Math.min(100,ad.risk*2.5)}%"></i></div><span class="small">${num(ad.bad)} ${t('of')} ${num(ad.rev)} ${t('prob')}, ${t(ad.win)}</span></div><button class="go" data-i="${x.show.indexOf(ad)}">${t('go')}</button></div>`:'';
+  $('picks').innerHTML=P.map(({k,o})=>`<div class="pick ${lev(o.risk)}"><h3>${k.map(t).join(' + ')}</h3><div class="big">${kr(o.sum)}</div><strong>${pc(o.save)} ${t('than')} ${off}</strong><span class="rk">${t(lev(o.risk))}${co()} ${pc(o.risk)}</span>${covTag(o)}${lockTag(o)}<p>${o.n}${o.aff?` <span class="tag">${t('aff')}</span>`:''}<br>${num(o.bad)} ${t('of')} ${num(o.rev)} ${t('prob')}, ${t(o.win)}</p><button class="go" data-i="${x.show.indexOf(o)}">${t('go')}</button></div>`).join('');
+  const row=o=>`<div class="offer"><div class="row"><div><strong>${o.n}</strong><span class="small">${t(o.ty)}</span>${o.aff?`<br><span class="tag">${t('aff')}</span>`:''}</div><div class="sum">${kr(o.sum)}</div></div><div class="row small"><span>${t(o.kind)}, ${t(o.reg)}, ${num(o.stock)} ${t('stock')}</span><b>-${pc(o.save)}</b></div><div class="small">${o.f?kr(o.f)+' '+t('fee'):t('nofee')}</div><strong style="margin-top:10px">${pc(o.risk)} ${t('risk')}${o.tr?`. ${t(o.tr)}`:''}</strong><div class="tr"><i style="width:${Math.min(100,o.risk*2.5)}%"></i></div><span class="small">${num(o.bad)} ${t('of')} ${num(o.rev)} ${t('prob')}, ${t(o.win)}</span>${covTag(o)}${lockTag(o)}<button class="go" data-i="${x.show.indexOf(o)}">${t('go')}</button></div>`;
+  const L=['g','y','r'].map(k=>[k,x.show.filter(o=>lev(o.risk)==k)]).filter(l=>l[1].length),tab=L.some(l=>l[0]==st.tab)?st.tab:L[0][0];
+  $('offers').innerHTML=L.map(([k,l])=>`<div class="col ${k}${tab==k?' on':''}"><h4><span>${t(k)}</span><span>${l.length}</span></h4>${l.slice(0,st.more[k]?99:CAP).map(row).join('')}${l.length>CAP?`<button class="mr" data-m="${k}">${st.more[k]?t('less'):`${t('more')} (${l.length-CAP})`}</button>`:''}</div>`).join('');$('ofn').textContent='('+x.show.length+')';
+  $('rt').innerHTML=L.map(([k,l])=>`<button class="${k}" aria-pressed="${tab==k}">${t(k)}<br>${l.length?t('from')+' '+kr(l[0].sum):'0'}</button>`).join('');[...$('rt').children].forEach((b,i)=>b.onclick=()=>{st.tab=L[i][0];draw();$('rt').children[i].focus({preventScroll:true})});
+  $('detail').onclick=e=>{const mk=e.target.dataset.m;if(mk){st.more[mk]=!st.more[mk];draw();if(!st.more[mk])$('offers').scrollIntoView({block:'start'});return}const i=e.target.dataset.i;if(!i)return;const o=x.show[i];if(lev(o.risk)=='g'&&!locked(o))toast(t('toast'));else ask(o,x.safe)};
+  const h=[x.hid.reg&&`${t('hr')} (${num(x.hid.reg)})`,x.hid.max&&`${t('hm')} (${num(x.hid.max)})`].filter(Boolean);
+  $('hid').textContent=h.length?`${t('hid')}${co()} ${h.join(', ')}.`:t('h0');
+  const a=st.alarms[g.id+st.land+st.kind];$('al').value=a||Math.round(cv(x.low.sum)*.85);$('alt').textContent=(a?`${t('altset')} ${num(a)} ${C[st.land][0]}. `:'')+t('alt');
+  charts()}
+function charts(){const g=cur();if(!g||!D?.P)return;hist(g);map(g)}
+function map(g){const s=$('map'),W=s.clientWidth;if(!W)return;const H=330,L=46,B=290,mx=g.list*1.06,mn=D.low.sum*.82,Y=Math.max(25,...D.show.map(o=>o.risk+6)),x=n=>L+(n-mn)/(mx-mn)*(W-L-8),y=r=>B-r/Y*(B-10);
+  const z=(a,b,c)=>`<rect x="${L}" y="${y(b)}" width="${W-L}" height="${y(a)-y(b)}" fill="var(--${c})"/><text x="${L-8}" y="${y(a)+4}" text-anchor="end">${pc(a)}</text>`;
+  s.innerHTML=z(0,10,'g')+z(10,20,'y')+z(20,Y,'r')+`<line x1="${x(g.list)}" x2="${x(g.list)}" y1="10" y2="${B}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="5 5"/>`
+  +D.show.map(o=>`<circle class="${lev(o.risk)}" cx="${x(o.sum)}" cy="${y(o.risk)}" r="6" fill="var(--s)" stroke="var(--bg)" stroke-width="2"><title>${o.n}: ${kr(o.sum)}, ${pc(o.risk)}</title></circle>`).join('')
+  +[...D.P].sort((a,b)=>a.o.sum-b.o.sum).map(({k,o},i)=>{const lx=Math.max(L+W*(W<480?.28:.6),0),ly=30+i*26,X=x(o.sum),Z=y(o.risk),d=Math.hypot(lx-8-X,ly-5-Z)||1;return`<line x1="${X+(lx-8-X)/d*12}" y1="${Z+(ly-5-Z)/d*12}" x2="${lx-8}" y2="${ly-5}" stroke="var(--ink)" stroke-width="1.5" opacity=".7"/><circle class="${lev(o.risk)}" cx="${X}" cy="${Z}" r="11" fill="var(--s)" stroke="var(--ink)" stroke-width="3"/><text class="lb r" x="${lx}" y="${ly}">${(W<1000?k.slice(0,1):k).map(t).join(' + ')} ${kr(o.sum)}</text>`}).join('')
+  +`<text x="${L}" y="${B+24}">${kr(Math.round(mn))}</text><text style="fill:var(--ink);font-weight:700" x="${W}" y="${B+24}" text-anchor="end">${shop(g,st.dp)} ${kr(g.list)}</text>`}
+function hist(g){const s=$('hist'),W=s.clientWidth;if(!W)return;const low=D.low.sum;
+  const r=rnd('h'+g.id+st.dp+st.kind),v=Array.from({length:12},(_,i)=>i==11?low:Math.round(low*(1.02+(11-i)*.025+(r()-.5)*.24))),mx=Math.max(...v)*1.08,mn=Math.min(...v)*.88,L=52,x=i=>L+i*(W-L-14)/11,y=n=>14+(1-(n-mn)/(mx-mn))*168,d=new Date();
+  const m=i=>new Date(d.getFullYear(),d.getMonth()-11+i,1).toLocaleDateString(LO[st.lang],{month:'short'}).replace('.','');
+  const pts=v.map((n,i)=>i?`H${x(i)}V${y(n)}`:`M${x(0)} ${y(n)}`).join('');
+  s.innerHTML=[mn,(mn+mx)/2,mx].map(n=>`<line x1="${L}" x2="${W}" y1="${y(n)}" y2="${y(n)}" stroke="var(--line)"/><text x="${L-8}" y="${y(n)+4}" text-anchor="end">${Math.round(cv(n))}</text>`).join('')+`<path d="${pts}V182H${L}Z" fill="var(--act)" opacity=".15"/><path d="${pts}" fill="none" stroke="var(--act)" stroke-width="3"/><circle cx="${x(11)}" cy="${y(low)}" r="6" fill="var(--act)"/>`+v.map((_,i)=>i%(W<480?3:2)?'':`<text x="${x(i)}" y="206" text-anchor="middle">${m(i)}</text>`).join('')}
+function ask(o,safe){const d=$('dlg');d.className=lev(o.risk);
+  d.innerHTML=`<h2>${t('dh')}</h2><p>${o.n}</p><div class="big">${pc(o.risk)}</div><p>${t('ca')} ${o.risk} ${t('d1')}</p><ul><li>${t('d2')} <b>${kr(Math.max(0,cur().list-o.sum))}</b></li><li>${t('d3')} <b>${kr(o.sum)}</b></li></ul>${locked(o)?`<p class="warn"><b>${t(o.reg)}.</b> ${t('vpn').split(/(?<=[.]) /).slice(1).join(' ')}</p>`:''}<p>${t(o.kind=='Key'?'d4':'ia')}</p><div class="bt"><button class="go" id="dy">${t('dy')}</button>${safe!=o?`<button id="ds">${t('dn2')}${co()} ${kr(safe.sum)}, ${pc(safe.risk)} ${t('risk')}</button>`:''}<button id="dc">${t('dc')}</button></div>`;
+  $('dy').onclick=()=>{d.close();toast(t('toast'))};$('dc').onclick=()=>d.close();if($('ds'))$('ds').onclick=()=>{d.close();$('picks').scrollIntoView({block:'center'})};d.showModal()}
+let tt;function toast(s){$('toast').textContent=s;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,4500)}
+$('gen').onchange=e=>{st.gen=e.target.value;st.pg=16;draw()};$('mg').onclick=()=>{st.pg+=16;draw()};
+$('q').oninput=e=>{st.q=e.target.value;st.pg=16;if(cur()||isHow())location.hash='start';else draw()};
+for(const k of['dk'])$(k).onchange=e=>{st[k]=e.target.checked;draw()};
+$('land').onchange=e=>{st.picked=true;st.all=e.target.value=='*';if(!st.all)st.land=e.target.value;if(!st.all&&!st.own)st.lang=C[st.land][3];draw()};
+for(const k of['pay','sort'])$(k).onchange=e=>{st[k]=e.target.value;draw()};
+$('lang').onchange=e=>{st.own=true;st.lang=+e.target.value;draw()};$('max').oninput=e=>{st.max=+e.target.value;draw()};
+$('alb').onclick=()=>{const n=Math.round(+$('al').value);if(n>0){st.alarms[cur().id+st.land+st.kind]=n;draw()}};
+addEventListener('hashchange',()=>{st.dp='';st.more={};draw();if(cur()||isHow())scrollTo(0,0)});
+const ro=new ResizeObserver(charts);ro.observe($('map'));
+const start=d=>{st={...st,...d};draw()};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>st);hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script></body></html>
