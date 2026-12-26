@@ -11,7 +11,7 @@ const DAG = 864e5;
 // Prøver får deres eget lager, så de aldrig blandes med rigtige svar.
 const erRigtig = (context) => context.deploy?.context === "production";
 const lager = (context) =>
-  getStore({ name: erRigtig(context) ? "svar" : "svar-proeve", region: "eu-central-1", consistency: "strong" });
+  getStore({ name: erRigtig(context) ? "svar" : "svar-proeve-2", region: "eu-central-1", consistency: "strong" });
 
 const json = (data, status = 200, cache = "no-store") =>
   new Response(JSON.stringify(data), {
