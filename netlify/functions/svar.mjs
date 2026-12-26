@@ -3,6 +3,9 @@
 import { getStore } from "@netlify/blobs";
 
 const BUTIKKER = ["2", "3", "7", "13", "15", "21", "23", "25", "27", "32", "35"];
+// Key shops på siden Butikker. Keys og accounts tælles hver for sig, og der gemmes intet spil (0).
+const KEYSHOPS = ["key4games-key", "key4games-account"];
+const KENDT = [...BUTIKKER, ...KEYSHOPS];
 const SVAR = ["ok", "virkede-ikke", "kom-aldrig"];
 const PENGE = ["ja", "nej", "venter"];
 const HJALP = ["ja", "nej"];
@@ -29,7 +32,7 @@ export const optael = (noegler, nu = Date.now()) => {
   for (const key of noegler) {
     const [type, butik, dato, svar] = key.split("/");
     const alder = (nu - Date.parse(dato)) / DAG;
-    if (type !== "b" || !BUTIKKER.includes(butik) || !SVAR.includes(svar) || !(alder < 366)) continue;
+    if (type !== "b" || !KENDT.includes(butik) || !SVAR.includes(svar) || !(alder < 366)) continue;
     const x = (b[butik] ??= { n3: 0, p3: 0, n12: 0, p12: 0 });
     const p = svar === "ok" ? 0 : 1;
     x.n12++; x.p12 += p;
@@ -42,7 +45,8 @@ export const optael = (noegler, nu = Date.now()) => {
 export const gyldig = (d) => {
   if (!d || typeof d !== "object") return null;
   const { butik, spil, svar, penge = null, hjalp = null } = d;
-  if (!BUTIKKER.includes(butik) || !SVAR.includes(svar) || !Number.isInteger(spil) || spil < 1 || spil > 99999999) return null;
+  if (!KENDT.includes(butik) || !SVAR.includes(svar)) return null;
+  if (KEYSHOPS.includes(butik) ? spil !== 0 : !Number.isInteger(spil) || spil < 1 || spil > 99999999) return null;
   if (svar === "ok") return { butik, spil, svar, penge: "-", hjalp: "-" };
   if (!PENGE.includes(penge) || !HJALP.includes(hjalp)) return null;
   return { butik, spil, svar, penge, hjalp };
