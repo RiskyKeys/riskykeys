@@ -1,0 +1,74 @@
+<!doctype html><html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>RiskyKeys: Vagten</title>
+<style>
+@font-face{font-family:Figtree;font-weight:400;src:url(fonts/figtree-latin-400-normal.woff2) format("woff2")}@font-face{font-family:Figtree;font-weight:600;src:url(fonts/figtree-latin-600-normal.woff2) format("woff2")}@font-face{font-family:Familjen;font-weight:700;src:url(fonts/familjen-grotesk-latin-700-normal.woff2) format("woff2")}
+:root{--bg:#0b0920;--k:#17153a;--ln:#3b3768;--tx:#f4f1ff;--dm:#bdb7e6;--act:#76e4f7;--ok:#3987e5;--no:#d95926}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 Figtree,system-ui,sans-serif}main{max-width:1100px;margin:auto;padding:28px 18px 80px}
+h1,h2,h3{font-family:Familjen,sans-serif;line-height:1.15;margin:0}h1{font-size:38px}h2{font-size:25px;margin:40px 0 12px}h3{font-size:20px}p{margin:6px 0;max-width:68ch}.s{color:var(--dm);font-size:14.5px}
+button,select,input{font:inherit;color:inherit;min-height:44px;border-radius:11px;border:1.5px solid #7d78b8;background:none;padding:8px 14px}select,input{background:var(--k)}select option{background:var(--k)}button{font-weight:600;cursor:pointer}button.p{background:var(--act);color:#14123a;border-color:var(--act)}button:disabled{opacity:.45;cursor:default}:focus-visible{outline:3px solid var(--act);outline-offset:2px}
+.b{display:inline-block;background:#f4f1ff;color:#14123a;border-radius:6px;padding:1px 9px;font-weight:600;font-size:14px}
+.r{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.t{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:20px}.t div,.c{background:var(--k);border-radius:16px;padding:16px 18px}.t b{display:block;font:700 32px/1.1 Familjen,sans-serif}
+.c{margin-top:14px}.c .r{margin-top:14px}.c ul{margin:8px 0;padding-left:20px}
+.lg span{display:inline-flex;align-items:center;gap:7px;margin-right:18px}.lg i{width:12px;height:12px;border-radius:3px}
+#g{position:relative;background:var(--k);border-radius:16px;padding:18px;margin-top:10px}#g svg{display:block;width:100%;height:220px}#g .x{display:flex;justify-content:space-between}#tt{position:absolute;pointer-events:none;background:#f4f1ff;color:#14123a;border-radius:9px;padding:7px 11px;font-size:14px;white-space:nowrap}
+.w{overflow:auto;margin-top:12px;border-radius:16px;background:var(--k)}table{border-collapse:collapse;width:100%;min-width:820px;font-size:15px}th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--ln);white-space:nowrap}td{font-variant-numeric:tabular-nums}td input,th input{min-height:22px;width:22px;height:22px;vertical-align:middle}
+#bar{position:sticky;bottom:12px;background:#211d52;border:2px solid var(--act);border-radius:16px;padding:12px 16px;margin-top:14px}
+</style></head><body><main>
+<h1>Vagten</h1><p class="s">Her ser du alle svar om butikkerne: hvornår de kom, hvor de kom fra, og om de tæller med.</p>
+<form id="lo" hidden><h2>Skriv din kode</h2><p class="s">Det er den kode, du selv har sat i Netlify. Den bliver ikke gemt i browseren.</p><div class="r"><input id="ko" type="password" autocomplete="off" aria-label="Kode"><button class="p">Åbn</button></div><p id="lf" role="alert"></p></form>
+<div id="ap" hidden>
+<p id="pr" hidden><span class="b">PRØVE</span> Her er kun testsvar. <button id="ek">Vis et opdigtet angreb med 1.000 svar</button></p>
+<p id="ex" hidden><span class="b">EKSEMPEL</span> Alt her er opdigtet, og intet bliver gemt. <button id="ud">Tilbage</button></p>
+<div class="t" id="tl"></div>
+<h2>Det skal du kigge på</h2><div id="gr"></div>
+<h2>Hvornår kom svarene?</h2><div class="r"><select id="fb" aria-label="Butik"></select><select id="fs" aria-label="Status"><option value="">Alle svar</option><option value="med">Tæller med</option><option value="pause">På pause</option><option value="fjernet">Fjernet</option></select><select id="fd" aria-label="Periode"><option value="1">Seneste døgn</option><option value="7">Seneste 7 dage</option><option value="30" selected>Seneste 30 dage</option><option value="366">Seneste år</option></select></div>
+<div id="g"></div>
+<h2>Alle svar</h2><p class="s" id="nt"></p><div class="w"><table><thead><tr><th><input type="checkbox" id="al" aria-label="Vælg alle viste"></th><th>Tid</th><th>Butik</th><th>Svar</th><th>Land</th><th>Sted</th><th>Spil</th><th>Status</th></tr></thead><tbody id="tb"></tbody></table></div><button id="fl" style="margin-top:12px" hidden>Vis flere</button>
+<div id="bar" class="r" hidden><strong id="bn"></strong><button data-d="med/ser-aegte">Tæl med</button><button data-d="pause/skal-tjekkes">Sæt på pause</button><select id="fg" aria-label="Grund til at fjerne"><option value="falsk-moenster">Ligner et falsk mønster</option><option value="samme-person">Samme person flere gange</option><option value="ikke-koebt">Har ikke købt noget</option><option value="fejl">Fejl eller test</option></select><button data-d="fjernet/">Fjern</button></div>
+<p id="fe" role="alert"></p><p class="s" style="margin-top:28px">Regel: Vi fjerner aldrig et svar, bare fordi det er dårligt for en butik. "Sted" er en kode for forbindelsen. Den forsvinder efter højst 30 dage. Alle dine valg bliver gemt, og du kan altid ændre dem igen.</p>
+</div></main>
+<script>
+const $=i=>document.getElementById(i),N={"2":"GamersGate","3":"Green Man Gaming","7":"GOG","13":"Ubisoft Store","15":"Fanatical","21":"WinGameStore","23":"GameBillet","25":"Epic Games Store","27":"Gamesplanet","32":"AllYouPlay","35":"DreamGame","key4games-key":"Key4Games (keys)","key4games-account":"Key4Games (accounts)",a:"Butik A",b:"Butik B"},
+SV={ok:'Virkede','virkede-ikke':'Virkede ikke','kom-aldrig':'Kom aldrig'},SS={med:'Tæller med',pause:'På pause',fjernet:'Fjernet'},
+GG={'mange-ens':'Mange ens svar på kort tid','samme-sted':'Samme sted flere gange','ukendt-sted':'Vi kan ikke se, hvor det kom fra','skal-tjekkes':'Skal tjekkes','falsk-moenster':'Ligner et falsk mønster','samme-person':'Samme person flere gange','ikke-koebt':'Har ikke købt noget',fejl:'Fejl eller test','ser-aegte':'Set og godkendt'},
+nf=new Intl.NumberFormat('da-DK'),tid=x=>new Date(x).toLocaleString('da-DK',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+let land;try{const d=new Intl.DisplayNames('da',{type:'region'});land=x=>x=='--'?'Ukendt':d.of(x)}catch{land=x=>x}
+let K='',D=[],real=null,vis=50,valgt=new Set(),proeve=false,travl=false;
+async function api(b){const r=await fetch('/api/vagt',{method:b?'POST':'GET',headers:{...(K?{'x-vagt':K}:{}),...(b?{'content-type':'application/json'}:{})},body:b?JSON.stringify(b):undefined});return[r.status,await r.json().catch(()=>({}))]}
+async function hent(){try{const[s,d]=await api();if(s==200){D=d.svar;proeve=d.proeve;$('lo').hidden=true;$('ap').hidden=false;$('pr').hidden=!proeve;$('ex').hidden=true;tegn();return}
+  $('lo').hidden=false;$('ap').hidden=true;$('lf').textContent=s==503?'Koden er ikke sat op i Netlify endnu.':s==401?(K?'Koden passer ikke.':''):s==429?'For mange forsøg. Vent et minut.':'Kunne ikke hente svarene. Prøv igen.'}catch{$('lo').hidden=false;$('lf').textContent='Ingen forbindelse. Prøv igen.'}K=$('lo').hidden?K:''}
+$('lo').onsubmit=e=>{e.preventDefault();K=$('ko').value;$('ko').value='';hent()};
+async function gem(ider,status,grund){if(travl||!ider.length)return;travl=true;$('fe').textContent='Gemmer …';let fejl=false;
+  if(!real)for(let i=0;i<ider.length&&!fejl;i+=200){try{fejl=(await api({ider:ider.slice(i,i+200),status,grund}))[0]!=200}catch{fejl=true}}
+  travl=false;$('fe').textContent=fejl?'Noget blev ikke gemt. Prøv igen.':'';valgt.clear();
+  if(fejl)return hent();const s=new Set(ider);for(const r of D)if(s.has(r.id)){r.status=status;r.grund=grund}tegn()}
+// Svar på pause samles, når de handler om samme butik, siger det samme og kom inden for en time af hinanden.
+function grupper(){const g=[];for(const r of D.filter(r=>r.status=='pause').sort((a,b)=>a.tid<b.tid?-1:1)){const p=r.svar=='ok',x=g.find(x=>x.b==r.butik&&x.p==p&&Date.parse(r.tid)-Date.parse(x.r.at(-1).tid)<=36e5);x?x.r.push(r):g.push({b:r.butik,p,r:[r]})}return g.reverse()}
+const top3=a=>Object.entries(a.reduce((m,x)=>(m[x]=(m[x]||0)+1,m),{})).sort((x,y)=>y[1]-x[1]);
+function tegn(){const n=s=>D.filter(r=>r.status==s).length;$('tl').innerHTML=[['Svar i alt',D.length],['Tæller med',n('med')],['På pause',n('pause')],['Fjernet',n('fjernet')]].map(([a,b])=>`<div><b>${nf.format(b)}</b><span class="s">${a}</span></div>`).join('');
+  const G=grupper();$('gr').innerHTML=G.length?G.slice(0,20).map((g,i)=>{const st=top3(g.r.map(r=>r.kode||'Ukendt')),la=top3(g.r.map(r=>land(r.land))),m=g.r.length,sv=top3(g.r.map(r=>SV[r.svar]));return`<div class="c"><h3>${N[g.b]}: ${nf.format(m)} × ${sv.map(x=>x[0]).join(' / ')}</h3><ul><li>Kom ${m>1?`mellem ${tid(g.r[0].tid)} og ${tid(g.r.at(-1).tid)}`:tid(g.r[0].tid)}</li><li>Fra ${nf.format(st.length)} ${st.length==1?'sted':'forskellige steder'}${st[0][1]>1?`. Ét sted sendte ${nf.format(st[0][1])}`:''}</li><li>Lande: ${la.slice(0,3).map(([l,c])=>`${l} (${nf.format(c)})`).join(', ')}${la.length>3?' og flere':''}</li><li>Sat på pause: ${GG[top3(g.r.map(r=>r.grund))[0][0]]}</li></ul><div class="r"><button data-g="${i}" data-h="se">Se svarene</button>${st.length<m?`<button data-g="${i}" data-h="en">Behold ét fra hvert sted</button>`:''}<button data-g="${i}" data-h="med">Tæl alle med</button><button data-g="${i}" data-h="ud">Fjern alle</button></div></div>`}).join(''):'<p>Alt er roligt. Ingen svar er på pause. ✅</p>';
+  $('gr').onclick=e=>{const{g,h}=e.target.dataset;if(!h)return;const r=G[g].r,id=r.map(x=>x.id);
+    if(h=='se'){$('fb').value=G[g].b;$('fs').value='pause';tabel();graf();$('tb').scrollIntoView({behavior:'smooth',block:'center'})}
+    if(h=='med'&&confirm(`Tæl ${id.length} svar med?`))gem(id,'med','ser-aegte');
+    if(h=='ud'&&confirm(`Fjern ${id.length} svar? Du kan fortryde det senere.`))gem(id,'fjernet','falsk-moenster');
+    if(h=='en'){const set=new Set,be=[],ud=[];for(const x of r){const k=x.kode||'?';set.has(k)?ud.push(x.id):(set.add(k),be.push(x.id))}if(confirm(`Behold ${be.length} svar, og fjern ${ud.length}?`))gem(be,'med','ser-aegte').then(()=>gem(ud,'fjernet','samme-person'))}};
+  const v=$('fb').value,b=[...new Set(D.map(r=>r.butik))];$('fb').innerHTML='<option value="">Alle butikker</option>'+b.map(x=>`<option value="${x}">${N[x]}</option>`).join('');$('fb').value=b.includes(v)?v:'';tabel();graf()}
+const valg=()=>{const fra=Date.now()-$('fd').value*864e5;return D.filter(r=>(!$('fb').value||r.butik==$('fb').value)&&(!$('fs').value||r.status==$('fs').value)&&Date.parse(r.tid)>=fra-6e4).sort((a,b)=>a.tid<b.tid?1:-1)};
+function tabel(){const l=valg();$('nt').textContent=`${nf.format(l.length)} svar passer til dine valg ovenfor.`;$('tb').innerHTML=l.slice(0,vis).map(r=>`<tr><td><input type="checkbox" data-i="${r.id}"${valgt.has(r.id)?' checked':''} aria-label="Vælg svar"></td><td>${tid(r.tid)}</td><td>${N[r.butik]}</td><td>${SV[r.svar]}</td><td>${land(r.land)}</td><td>${r.kode||'–'}</td><td>${r.spil||'–'}</td><td>${SS[r.status]}${r.grund?`<br><span class="s">${GG[r.grund]}</span>`:''}</td></tr>`).join('');$('fl').hidden=l.length<=vis;$('al').checked=false;bar()}
+function bar(){$('bar').hidden=!valgt.size;$('bn').textContent=nf.format(valgt.size)+' valgt'}
+$('tb').onchange=e=>{const i=e.target.dataset.i;if(i){e.target.checked?valgt.add(i):valgt.delete(i);bar()}};
+$('al').onchange=e=>{for(const r of valg())e.target.checked?valgt.add(r.id):valgt.delete(r.id);const c=e.target.checked;tabel();$('al').checked=c};
+$('bar').onclick=e=>{const d=e.target.dataset.d;if(!d)return;const[s,g]=d.split('/');gem([...valgt],s,g||$('fg').value)};
+$('fl').onclick=()=>{vis+=200;tabel()};for(const i of['fb','fs','fd'])$(i).onchange=()=>{valgt.clear();vis=50;tabel();graf()};
+function graf(){const l=valg(),dg=+$('fd').value,n=dg==1?24:dg==366?53:dg,sp=dg*864e5/n,sl=dg==1?Math.ceil(Date.now()/36e5)*36e5:new Date().setHours(24,0,0,0),st=sl-n*sp,B=Array.from({length:n},(_,i)=>({t:st+i*sp,o:0,p:0}));
+  for(const r of l){const i=Math.min(n-1,Math.max(0,Math.floor((Date.parse(r.tid)-st)/sp)));r.svar=='ok'?B[i].o++:B[i].p++}
+  const mx=Math.max(1,...B.map(b=>b.o+b.p)),W=1000,H=220,w=W/n,bw=Math.min(24,w-2),y=v=>v/mx*(H-24),nv=b=>dg==1?`Kl. ${new Date(b.t).getHours()} til ${new Date(b.t+sp).getHours()}`:new Date(b.t).toLocaleDateString('da-DK',{day:'numeric',month:'short'})+(dg==366?' og 7 dage frem':'');
+  $('g').innerHTML=`<div class="lg s"><span><i style="background:var(--ok)"></i>Virkede</span><span><i style="background:var(--no)"></i>Problem</span><span>Højeste søjle: ${nf.format(l.length?mx:0)} svar</span></div><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Antal svar over tid. Tallene står i tabellen nedenfor."><path d="M0 ${H-.5}H${W}M0 24H${W}" stroke="#3b3768"/>${B.map((b,i)=>{const x=i*w+(w-bw)/2,a=y(b.o),c=y(b.p),g=a&&c?2:0;return`${a?`<rect x="${x}" y="${H-a}" width="${bw}" height="${a}" fill="var(--ok)"/>`:''}${c?`<rect x="${x}" y="${H-a-c}" width="${bw}" height="${Math.max(1,c-g)}" fill="var(--no)"/>`:''}<rect data-b="${i}" x="${i*w}" y="0" width="${w}" height="${H}" fill="transparent"/>`}).join('')}</svg><div class="x s"><span>${nv(B[0])}</span><span>${nv(B.at(-1))}</span></div><div id="tt" hidden></div>`;
+  $('g').onpointermove=e=>{const i=e.target.dataset?.b,q=$('tt');if(i==null){q.hidden=true;return}const b=B[i],r=$('g').getBoundingClientRect();q.hidden=false;q.textContent=`${nv(b)}: ${b.o} virkede, ${b.p} problem`;q.style.left=Math.max(6,Math.min(e.clientX-r.left+12,r.width-q.offsetWidth-6))+'px';q.style.top=Math.max(6,e.clientY-r.top-44)+'px'};$('g').onpointerleave=()=>$('tt').hidden=true}
+// Opdigtet angreb: 1.000 ens svar på 10 minutter fra 14 steder plus 60 almindelige svar.
+$('ek').onclick=()=>{real=D;const nu=Date.now(),id=()=>crypto.randomUUID(),h=()=>Math.random().toString(16).slice(2,8).padEnd(6,'0'),st=Array.from({length:14},(_,i)=>({k:h(),l:['VN','VN','IN','RU'][i%4]})),iso=t=>new Date(t).toISOString().slice(0,16)+'Z';D=[];
+  for(let i=0;i<1000;i++){const s=st[Math.floor(Math.random()**2*14)];D.push({id:id(),butik:'a',tid:iso(nu-72e5+Math.random()*6e5),svar:'virkede-ikke',penge:'nej',hjalp:'nej',spil:0,land:s.l,kode:s.k,status:'pause',grund:'mange-ens'})}
+  for(let i=0;i<60;i++)D.push({id:id(),butik:i%3?'b':'a',tid:iso(nu-Math.random()*28*864e5),svar:i%9?'ok':'virkede-ikke',penge:'-',hjalp:'-',spil:0,land:['DK','DE','SE','US','PL'][i%5],kode:h(),status:'med',grund:null});
+  $('pr').hidden=true;$('ex').hidden=false;valgt.clear();vis=50;tegn()};
+$('ud').onclick=()=>{D=real;real=null;$('ex').hidden=true;$('pr').hidden=false;valgt.clear();tegn()};
+hent();
+</script></body></html>
