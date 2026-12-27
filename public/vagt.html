@@ -18,7 +18,7 @@ button,select,input{font:inherit;color:inherit;min-height:44px;border-radius:11p
 <div id="ap" hidden>
 <p id="pr" hidden><span class="b">PRØVE</span> Her er kun testsvar. <button id="ek">Vis et opdigtet angreb med 1.000 svar</button></p>
 <p id="ex" hidden><span class="b">EKSEMPEL</span> Alt her er opdigtet, og intet bliver gemt. <button id="ud">Tilbage</button></p>
-<div class="t" id="tl"></div>
+<p id="ny" role="status" style="margin-top:18px;font-weight:600;font-size:18px"></p><div class="t" id="tl"></div>
 <h2>Det skal du kigge på</h2><div id="gr"></div>
 <h2>Hvornår kom svarene?</h2><div class="r"><select id="fb" aria-label="Butik"></select><select id="fs" aria-label="Status"><option value="">Alle svar</option><option value="med">Tæller med</option><option value="pause">På pause</option><option value="fjernet">Fjernet</option></select><select id="fd" aria-label="Periode"><option value="1">Seneste døgn</option><option value="7">Seneste 7 dage</option><option value="30" selected>Seneste 30 dage</option><option value="366">Seneste år</option></select></div>
 <div id="g"></div>
@@ -34,13 +34,16 @@ nf=new Intl.NumberFormat('da-DK'),tid=x=>new Date(x).toLocaleString('da-DK',{day
 let land;try{const d=new Intl.DisplayNames('da',{type:'region'});land=x=>x=='--'?'Ukendt':d.of(x)}catch{land=x=>x}
 let K='',D=[],real=null,vis=50,valgt=new Set(),proeve=false,travl=false;
 async function api(b){const r=await fetch('/api/vagt',{method:b?'POST':'GET',headers:{...(K?{'x-vagt':K}:{}),...(b?{'content-type':'application/json'}:{})},body:b?JSON.stringify(b):undefined});return[r.status,await r.json().catch(()=>({}))]}
-async function hent(){try{const[s,d]=await api();if(s==200){D=d.svar;proeve=d.proeve;$('lo').hidden=true;$('ap').hidden=false;$('pr').hidden=!proeve;$('ex').hidden=true;tegn();return}
+async function hent(){try{const[s,d]=await api();if(s==200){D=d.svar;proeve=d.proeve;nye();$('lo').hidden=true;$('ap').hidden=false;$('pr').hidden=!proeve;$('ex').hidden=true;tegn();return}
   $('lo').hidden=false;$('ap').hidden=true;$('lf').textContent=s==503?'Koden er ikke sat op i Netlify endnu.':s==401?(K?'Koden passer ikke.':''):s==429?'For mange forsøg. Vent et minut.':'Kunne ikke hente svarene. Prøv igen.'}catch{$('lo').hidden=false;$('lf').textContent='Ingen forbindelse. Prøv igen.'}K=$('lo').hidden?K:''}
 $('lo').onsubmit=e=>{e.preventDefault();K=$('ko').value;$('ko').value='';hent()};
+// Husker kun i denne browser, hvornår du sidst åbnede Vagten.
+let set0=null;function nye(){if(set0===null){try{set0=+localStorage.vagtSet||0;localStorage.vagtSet=Date.now()}catch{set0=0}}
+  const n=D.filter(r=>Date.parse(r.tid)>=set0-6e4).length,p=D.filter(r=>r.status=='pause').length;$('ny').textContent=(set0?(n?`${nf.format(n)} ${n==1?'nyt':'nye'} svar, siden du sidst kiggede ${tid(set0)}.`:`Ingen nye svar, siden du sidst kiggede ${tid(set0)}.`):'Velkommen til Vagten.')+(p?` ${nf.format(p)} venter på dig.`:'')}
 async function gem(ider,status,grund){if(travl||!ider.length)return;travl=true;$('fe').textContent='Gemmer …';let fejl=false;
   if(!real)for(let i=0;i<ider.length&&!fejl;i+=200){try{fejl=(await api({ider:ider.slice(i,i+200),status,grund}))[0]!=200}catch{fejl=true}}
   travl=false;$('fe').textContent=fejl?'Noget blev ikke gemt. Prøv igen.':'';valgt.clear();
-  if(fejl)return hent();const s=new Set(ider);for(const r of D)if(s.has(r.id)){r.status=status;r.grund=grund}tegn()}
+  if(fejl)return hent();const s=new Set(ider);for(const r of D)if(s.has(r.id)){r.status=status;r.grund=grund}if(!real)nye();tegn()}
 // Svar på pause samles, når de handler om samme butik, siger det samme og kom inden for en time af hinanden.
 function grupper(){const g=[];for(const r of D.filter(r=>r.status=='pause').sort((a,b)=>a.tid<b.tid?-1:1)){const p=r.svar=='ok',x=g.find(x=>x.b==r.butik&&x.p==p&&Date.parse(r.tid)-Date.parse(x.r.at(-1).tid)<=36e5);x?x.r.push(r):g.push({b:r.butik,p,r:[r]})}return g.reverse()}
 const top3=a=>Object.entries(a.reduce((m,x)=>(m[x]=(m[x]||0)+1,m),{})).sort((x,y)=>y[1]-x[1]);
@@ -68,7 +71,7 @@ function graf(){const l=valg(),dg=+$('fd').value,n=dg==1?24:dg==366?53:dg,sp=dg*
 $('ek').onclick=()=>{real=D;const nu=Date.now(),id=()=>crypto.randomUUID(),h=()=>Math.random().toString(16).slice(2,8).padEnd(6,'0'),st=Array.from({length:14},(_,i)=>({k:h(),l:['VN','VN','IN','RU'][i%4]})),iso=t=>new Date(t).toISOString().slice(0,16)+'Z';D=[];
   for(let i=0;i<1000;i++){const s=st[Math.floor(Math.random()**2*14)];D.push({id:id(),butik:'a',tid:iso(nu-72e5+Math.random()*6e5),svar:'virkede-ikke',penge:'nej',hjalp:'nej',spil:0,land:s.l,kode:s.k,status:'pause',grund:'mange-ens'})}
   for(let i=0;i<60;i++)D.push({id:id(),butik:i%3?'b':'a',tid:iso(nu-Math.random()*28*864e5),svar:i%9?'ok':'virkede-ikke',penge:'-',hjalp:'-',spil:0,land:['DK','DE','SE','US','PL'][i%5],kode:h(),status:'med',grund:null});
-  $('pr').hidden=true;$('ex').hidden=false;valgt.clear();vis=50;tegn()};
-$('ud').onclick=()=>{D=real;real=null;$('ex').hidden=true;$('pr').hidden=false;valgt.clear();tegn()};
+  $('ny').textContent='';$('pr').hidden=true;$('ex').hidden=false;valgt.clear();vis=50;tegn()};
+$('ud').onclick=()=>{D=real;real=null;nye();$('ex').hidden=true;$('pr').hidden=false;valgt.clear();tegn()};
 hent();
 </script></body></html>
