@@ -1,6 +1,6 @@
 // Finder vores spil i PremiumCDKeys' prisliste. De har givet lov den 29. december 2026.
 // Kun grundspil til Steam på PC. Andre udgaver, DLC og Xbox springes over, så to forskellige varer aldrig bliver sammenlignet.
-export const VALUTAER = ["EUR", "GBP", "USD", "CAD", "PLN"];
+export const VALUTAER = ["EUR", "GBP", "USD", "CAD", "PLN", "AUD", "AED"];
 
 export const SPIL = {
   "elden ring": 1245620, "cyberpunk 2077": 1091500, "red dead redemption 2": 1174180, "baldurs gate 3": 1086940,
