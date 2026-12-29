@@ -26,7 +26,7 @@ export const gyldig = (d) => {
   if (!d || typeof d !== "object" || d.samtykke !== true) return null;
   const { butik, spil, svar, penge = null, hjalp = null } = d;
   if (!KENDT.includes(butik) || !SVAR.includes(svar)) return null;
-  if (KEYSHOPS.includes(butik) ? spil !== 0 : !Number.isInteger(spil) || spil < 1 || spil > 99999999) return null;
+  if (!Number.isInteger(spil) || spil < (KEYSHOPS.includes(butik) ? 0 : 1) || spil > 99999999) return null;
   if (svar === "ok") return { butik, spil, svar, penge: "-", hjalp: "-" };
   if (!PENGE.includes(penge) || !HJALP.includes(hjalp)) return null;
   return { butik, spil, svar, penge, hjalp };
