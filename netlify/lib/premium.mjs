@@ -1,5 +1,5 @@
 // Finder vores spil i PremiumCDKeys' prisliste. De har givet lov den 29. december 2026.
-// Kun grundspil til Steam på PC. Andre udgaver, DLC og Xbox springes over, så to forskellige varer aldrig bliver sammenlignet.
+// Kun grundspil til Steam på PC og til Xbox, hver for sig. Andre udgaver og DLC springes over, så to forskellige varer aldrig bliver sammenlignet.
 export const VALUTAER = ["EUR", "GBP", "USD", "CAD", "PLN", "AUD", "AED"];
 
 export const SPIL = {
@@ -247,18 +247,23 @@ export const navn = (s) => s.normalize("NFD").replace(/[\u0300-\u036f'’™®]/
 for (const [id, n] of NYE) SPIL[navn(n)] ??= id;
 const IDER = new Set(Object.values(SPIL));
 
+// "Mafia - Definitive Edition (Xbox One, Xbox Series X/S) - Xbox Live Key GLOBAL" bliver til "mafia definitive edition".
+const XNAVN = { "diablo 4": "diablo iv", "resident evil village re viii": "resident evil village" };
+export const navnXbox = (s) => { const n = navn(s.replace(/\([^)]*xbox[^)]*\)/gi, " ").replace(/\bxbox live key\b/gi, " ")); return XNAVN[n] || n; };
+
 const tekst = (s) => s.replace(/^\s*<!\[CDATA\[([\s\S]*?)\]\]>\s*$/, "$1").replace(/&#0?39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&").trim();
 const felt = (p, n) => { const m = p.match(new RegExp(`<Product-${n}>([\\s\\S]*?)</Product-${n}>`)); return m ? tekst(m[1]) : ""; };
 
-// Giver { steamId: [[pris, område, vare, titel], …] } med den billigste vare pr. område. Kun varer på lager.
+// Giver spil (Steam) og xbox, begge som { steamId: [[pris, område, vare, titel], …] } med den billigste vare pr. område. Kun varer på lager.
 export const findSpil = (xml) => {
-  const ud = {};
+  const ud = {}, xb = {};
   let antal = 0;
   for (const m of xml.matchAll(/<product>([\s\S]*?)<\/product>/g)) {
     antal++;
     const p = m[1], titel = felt(p, "Name");
-    if (!/steam/i.test(titel) || /xbox/i.test(titel) || /\b(account|konto)\b/i.test(titel)) continue;
-    const id = SPIL[navn(titel)];
+    const xbox = /xbox/i.test(titel);
+    if ((!xbox && !/steam/i.test(titel)) || /\b(account|konto|dlc)\b/i.test(titel)) continue;
+    const id = SPIL[xbox ? navnXbox(titel) : navn(titel)];
     if (!id) continue;
     const steam = felt(p, "Steam-ID");
     if (/^\d+$/.test(steam) && +steam !== id && IDER.has(+steam)) continue;
@@ -268,9 +273,9 @@ export const findSpil = (xml) => {
     // Står der Europe i navnet, men Global i feltet, stoler vi på det strengeste.
     const o = omr === "alle" && /\beurope\b/i.test(titel) ? "EU" : omr;
     if (omr !== "alle" && /\bglobal\b/i.test(titel)) continue;
-    const l = (ud[id] ??= []), i = l.findIndex((x) => x[1] === o);
+    const l = ((xbox ? xb : ud)[id] ??= []), i = l.findIndex((x) => x[1] === o);
     if (i < 0) l.push([pris, o, vare, titel]);
     else if (pris < l[i][0]) l[i] = [pris, o, vare, titel];
   }
-  return { antal, spil: ud };
+  return { antal, spil: ud, xbox: xb };
 };

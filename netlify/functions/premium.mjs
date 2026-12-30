@@ -9,11 +9,11 @@ export default async (req, context) => {
   try {
     const r = await fetch(`https://premiumcdkey.com/ProductFeedsMain/mainproductfeed${valuta}.xml`, { signal: AbortSignal.timeout(9000) });
     if (!r.ok) throw new Error("PremiumCDKeys svarede " + r.status);
-    const { antal, spil } = findSpil(await r.text());
+    const { antal, spil, xbox } = findSpil(await r.text());
     // En halv eller tom liste må aldrig se ud, som om alt er udsolgt.
     if (antal < 1000) throw new Error("kun " + antal + " varer i listen");
     const lm = Date.parse(r.headers.get("last-modified") || "");
-    return json({ valuta, hentet: new Date().toISOString(), opdateret: lm ? new Date(lm).toISOString() : null, spil }, 200,
+    return json({ valuta, hentet: new Date().toISOString(), opdateret: lm ? new Date(lm).toISOString() : null, spil, xbox }, 200,
       "public, durable, max-age=3600, stale-while-revalidate=1800");
   } catch (e) {
     console.error(valuta, e.message);
