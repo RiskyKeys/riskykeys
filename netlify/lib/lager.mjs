@@ -8,8 +8,8 @@
 import { getStore } from "@netlify/blobs";
 
 export const BUTIKKER = ["2", "3", "7", "13", "15", "21", "23", "25", "27", "32", "35"];
-// Key shops på siden Butikker. Keys og accounts tælles hver for sig, og der gemmes intet spil (0).
-export const KEYSHOPS = ["key4games-key", "key4games-account"];
+// Key shops på siden Butikker. Keys og accounts tælles hver for sig, og der gemmes intet spil (0), når man svarer dér.
+export const KEYSHOPS = ["key4games-key", "key4games-account", "premiumcdkeys-key"];
 export const KENDT = [...BUTIKKER, ...KEYSHOPS];
 export const SVAR = ["ok", "virkede-ikke", "kom-aldrig"];
 export const STATUS = ["med", "pause", "fjernet"];
